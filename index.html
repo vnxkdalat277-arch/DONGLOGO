@@ -385,9 +385,22 @@ async function getDetector(){
   if(!state.detectorPromise){
     state.detectorPromise=(async()=>{
       const vision=await import('./mediapipe/vision_bundle.mjs');
-      const fileset=await vision.FilesetResolver.forVisionTasks('./mediapipe/wasm');
+      const b64ToBytes=async url=>{
+        const t=await (await fetch(url)).text();
+        const bin=atob(t.trim());const bytes=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        return bytes;
+      };
+      const wasmParts=[];
+      for(let i=0;i<7;i++)wasmParts.push(await (await fetch('./mediapipe/wasm/vision_wasm_internal.wasm.b64.part0'+i)).text());
+      const wasmBin=atob(wasmParts.join('').trim());
+      const wasmBytes=new Uint8Array(wasmBin.length);
+      for(let i=0;i<wasmBin.length;i++)wasmBytes[i]=wasmBin.charCodeAt(i);
+      const modelBytes=await b64ToBytes('./mediapipe/blaze_face_short_range.tflite.b64');
+      const fileset={wasmLoaderPath:'./mediapipe/wasm/vision_wasm_internal.js',
+        wasmBinaryPath:URL.createObjectURL(new Blob([wasmBytes],{type:'application/wasm'}))};
       state.detector=await vision.FaceDetector.createFromOptions(fileset,{
-        baseOptions:{modelAssetPath:'./mediapipe/blaze_face_short_range.tflite',delegate:'GPU'},
+        baseOptions:{modelAssetBuffer:modelBytes,delegate:'GPU'},
         runningMode:'IMAGE',minDetectionConfidence:0.35});
       return state.detector;
     })();
