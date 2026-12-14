@@ -84,8 +84,10 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 </div>
 <label>Chất lượng nén: <span id="qVal">92</span>%</label>
 <input type="range" id="quality" min="70" max="100" value="92">
-<label>Đổi logo khác (không bắt buộc)</label>
-<input type="file" id="customLogo" accept="image/*">
+<label>Logo đang dùng</label>
+<button type="button" id="addLogo" style="width:100%">➕ Thêm logo mới từ máy</button>
+<input type="file" id="customLogo" accept="image/*" style="display:none">
+<div class="path" id="logoName">Logo mặc định: Caritas Đà Lạt</div>
 <p class="note">Mặc định dùng logo Caritas Đà Lạt. Kéo thả logo trực tiếp trên ảnh xem trước để đặt đúng chỗ, hoặc chọn vị trí 9 ô. Ảnh nhỏ hơn cạnh dài đã chọn sẽ giữ nguyên kích thước, không phóng to làm mờ.</p>
 </section>
 </div>
@@ -114,9 +116,13 @@ async function loadLogo(src){
   const img=new Image();img.src=src;await img.decode();state.logo=img;$('logoImg').src=src;$('logoDrag').src=src;
 }
 loadLogo(window.DONGLOGO_LOGO);
+$('addLogo').onclick=()=>$('customLogo').click();
 $('customLogo').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
-  await loadLogo(URL.createObjectURL(f));log('Đã đổi logo: '+f.name);previewFirst();
+  await loadLogo(URL.createObjectURL(f));
+  $('logoName').innerHTML='<span class="ok">Logo mới:</span> '+f.name;
+  log('Đã thêm logo mới: '+f.name+'. Kéo thả trên ảnh xem trước để đặt vị trí, thanh trượt để chỉnh kích thước.');
+  previewFirst();
 });
 
 const IMG_RE=/\.(jpe?g|png|webp|bmp|gif|avif)$/i;
