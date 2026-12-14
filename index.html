@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ĐÓNG LOGO — Góc Đà Lạt</title>
+<title>ĐÓNG LOGO — Caritas Đà Lạt</title>
 <meta name="description" content="Đóng logo hàng loạt, cân màu trung tính và xuất ảnh cạnh dài 2048px ngay trên trình duyệt.">
 <style>
 :root{--bg:#f7f1e3;--card:#fffdf7;--ink:#3d2c1c;--muted:#7a6a58;--green:#315c4d;--green2:#23483c;--line:#e5d8c2;--gold:#b07d3c}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#f7f1e3,#eef0e4);color:var(--ink)}
 .wrap{max-width:1120px;margin:0 auto;padding:28px 18px 48px}
-header{display:flex;gap:18px;align-items:center;margin-bottom:22px}header img{width:76px;height:76px;border-radius:50%;box-shadow:0 6px 20px #3d2c1c26}
+header{display:flex;gap:18px;align-items:center;margin-bottom:22px}header img{width:auto;height:84px;background:#fff;padding:8px 12px;border-radius:14px;box-shadow:0 6px 20px #3d2c1c26}
 h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:.02em}header p{margin:6px 0 0;color:var(--muted);font-size:16px}
 .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px #3d2c1c14}
@@ -22,7 +22,9 @@ label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}input[type=
 select,input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;gap:9px;align-items:center;font-weight:550;margin:12px 0}.check input{width:18px;height:18px;accent-color:var(--green)}
 .pos{display:grid;grid-template-columns:repeat(3,44px);gap:6px}.pos button{padding:10px 0;background:#efe6d2;color:var(--ink)}.pos button.on{background:var(--green);color:#fff}
-#preview{width:100%;max-height:460px;object-fit:contain;background:#e9e2d2;border-radius:14px;display:none}
+#previewWrap{position:relative;display:none;line-height:0}#preview{width:100%;height:auto;background:#e9e2d2;border-radius:14px;display:block}
+#logoDrag{position:absolute;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+#logoDrag:active{cursor:grabbing}
 .bar{height:12px;background:#eadfc9;border-radius:99px;overflow:hidden;margin:14px 0 8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .25s}
 #log{max-height:190px;overflow:auto;background:#2c241b;color:#f3e9d5;border-radius:12px;padding:12px 14px;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap}
 .note{font-size:13.5px;color:var(--muted);line-height:1.55}.big{width:100%;padding:16px;font-size:17px;margin-top:16px}
@@ -31,7 +33,7 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 </head>
 <body>
 <div class="wrap">
-<header><img id="logoImg" alt="Logo Góc Đà Lạt"><div>
+<header><img id="logoImg" alt="Logo Caritas Đà Lạt"><div>
 <h1>ĐÓNG LOGO</h1>
 <p>Chọn thư mục ảnh gốc, chọn thư mục lưu — còn lại web tự lo. Ảnh xử lý ngay trên máy của anh, không tải lên đâu cả.</p>
 </div></header>
@@ -53,7 +55,8 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <div class="bar"><i id="barFill"></i></div>
 <div class="path" id="status">Sẵn sàng.</div>
 </div></div>
-<img id="preview" alt="Ảnh xem trước sau khi đóng logo">
+<div id="previewWrap"><img id="preview" alt="Ảnh xem trước"><img id="logoDrag" alt="Logo, kéo để đặt vị trí" draggable="false"></div>
+<p class="note">Kéo thả logo trên ảnh xem trước để đặt đúng chỗ. Thanh trượt chỉnh kích thước, độ mờ và khoảng cách mép.</p>
 <div id="log" aria-live="polite"></div>
 <p class="note">Dùng tốt nhất trên Chrome hoặc Edge máy tính để ghi thẳng vào thư mục đã chọn. Tên file gốc được giữ nguyên, cấu trúc thư mục con cũng được giữ. Nếu file đã tồn tại, web tự thêm số thứ tự để không ghi đè.</p>
 </section>
@@ -83,21 +86,21 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <input type="range" id="quality" min="70" max="100" value="92">
 <label>Đổi logo khác (không bắt buộc)</label>
 <input type="file" id="customLogo" accept="image/*">
-<p class="note">Mặc định dùng logo tròn Góc Đà Lạt. Ảnh nhỏ hơn cạnh dài đã chọn sẽ giữ nguyên kích thước, không phóng to làm mờ.</p>
+<p class="note">Mặc định dùng logo Caritas Đà Lạt. Kéo thả logo trực tiếp trên ảnh xem trước để đặt đúng chỗ, hoặc chọn vị trí 9 ô. Ảnh nhỏ hơn cạnh dài đã chọn sẽ giữ nguyên kích thước, không phóng to làm mờ.</p>
 </section>
 </div>
-<footer>Góc Đà Lạt — Thức quà cao nguyên, kể bằng chuyện thật</footer>
+<footer>Caritas Đà Lạt — Đóng logo, cân màu trung tính, xuất cạnh dài 2048px</footer>
 </div>
 
 <script src="logo.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const state={inDir:null,outDir:null,files:[],pos:'br',logo:null,running:false};
+const state={inDir:null,outDir:null,files:[],pos:'br',custom:null,logo:null,running:false};
 const posNames={tl:'↖',tc:'↑',tr:'↗',ml:'←',mc:'●',mr:'→',bl:'↙',bc:'↓',br:'↘'};
 for(const k of Object.keys(posNames)){
   const b=document.createElement('button');b.textContent=posNames[k];b.title=k;
   if(k===state.pos)b.classList.add('on');
-  b.onclick=()=>{state.pos=k;document.querySelectorAll('#posGrid button').forEach(x=>x.classList.remove('on'));b.classList.add('on');previewFirst();};
+  b.onclick=()=>{state.pos=k;state.custom=null;document.querySelectorAll('#posGrid button').forEach(x=>x.classList.remove('on'));b.classList.add('on');previewFirst();};
   $('posGrid').appendChild(b);
 }
 function log(m){const el=$('log');el.textContent+=(el.textContent?'\n':'')+m;el.scrollTop=el.scrollHeight;}
@@ -108,7 +111,7 @@ for(const [id,out] of [['size','sizeVal'],['opacity','opVal'],['margin','mgVal']
 for(const id of ['autoColor','sharpen','longEdge','format'])$(id).addEventListener('change',previewFirst);
 
 async function loadLogo(src){
-  const img=new Image();img.src=src;await img.decode();state.logo=img;$('logoImg').src=src;
+  const img=new Image();img.src=src;await img.decode();state.logo=img;$('logoImg').src=src;$('logoDrag').src=src;
 }
 loadLogo(window.DONGLOGO_LOGO);
 $('customLogo').addEventListener('change',async e=>{
@@ -204,7 +207,7 @@ function sharpen(canvas){
   }
   x.putImageData(out,0,0);
 }
-async function processFile(file){
+async function processFile(file,skipLogo){
   const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
   const longEdge=Math.max(320,parseInt($('longEdge').value)||2048);
   const scale=Math.min(1,longEdge/Math.max(bmp.width,bmp.height));
@@ -218,8 +221,11 @@ async function processFile(file){
   const lw=Math.round(tw*$('size').value/100);
   const lh=Math.round(lw*state.logo.naturalHeight/state.logo.naturalWidth);
   const m=Math.round(Math.min(tw,th)*$('margin').value/100);
-  const px=state.pos[1]==='l'?m:state.pos[1]==='c'?(tw-lw)/2:tw-lw-m;
-  const py=state.pos[0]==='t'?m:state.pos[0]==='m'?(th-lh)/2:th-lh-m;
+  let px=state.pos[1]==='l'?m:state.pos[1]==='c'?(tw-lw)/2:tw-lw-m;
+  let py=state.pos[0]==='t'?m:state.pos[0]==='m'?(th-lh)/2:th-lh-m;
+  if(state.custom){px=state.custom.x*tw;py=state.custom.y*th;}
+  px=Math.min(Math.max(px,0),Math.max(0,tw-lw));py=Math.min(Math.max(py,0),Math.max(0,th-lh));
+  if(skipLogo)return canvas;
   x.save();x.globalAlpha=$('opacity').value/100;
   x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=Math.max(4,lw*.025);x.shadowOffsetY=Math.max(2,lw*.012);
   x.drawImage(state.logo,px,py,lw,lh);x.restore();
@@ -231,11 +237,45 @@ function previewFirst(){
   previewTimer=setTimeout(async()=>{
     if(!state.files.length||!state.logo)return;
     try{
-      const canvas=await processFile(await fileOf(state.files[0]));
-      const img=$('preview');img.src=canvas.toDataURL('image/jpeg',.88);img.style.display='block';
+      const canvas=await processFile(await fileOf(state.files[0]),true);
+      const img=$('preview');img.src=canvas.toDataURL('image/jpeg',.88);
+      $('previewWrap').style.display='block';syncDrag(canvas.width,canvas.height);
     }catch(e){/* preview only */}
   },250);
 }
+function syncDrag(tw,th){
+  const d=$('logoDrag'),wrap=$('previewWrap');
+  if(!state.logo||!wrap.clientWidth)return;
+  const lwPct=+$('size').value;
+  d.style.width=lwPct+'%';d.style.opacity=$('opacity').value/100;
+  const lhPct=lwPct*(state.logo.naturalHeight/state.logo.naturalWidth)*(tw/th);
+  const mPct=+$('margin').value*Math.min(tw,th)/tw;
+  const mPctY=+$('margin').value*Math.min(tw,th)/th;
+  let xPct,yPct;
+  if(state.custom){xPct=state.custom.x*100;yPct=state.custom.y*100;}
+  else{
+    xPct=state.pos[1]==='l'?mPct:state.pos[1]==='c'?(100-lwPct)/2:100-lwPct-mPct;
+    yPct=state.pos[0]==='t'?mPctY:state.pos[0]==='m'?(100-lhPct)/2:100-lhPct-mPctY;
+  }
+  d.style.left=Math.min(Math.max(xPct,0),100-lwPct)+'%';
+  d.style.top=Math.min(Math.max(yPct,0),Math.max(0,100-lhPct))+'%';
+}
+let dragOff=null;
+$('logoDrag').addEventListener('pointerdown',e=>{
+  const r=$('previewWrap').getBoundingClientRect(),d=$('logoDrag').getBoundingClientRect();
+  dragOff={x:e.clientX-d.left,y:e.clientY-d.top,w:r.width,h:r.height,lw:d.width,lh:d.height};
+  $('logoDrag').setPointerCapture(e.pointerId);e.preventDefault();
+});
+$('logoDrag').addEventListener('pointermove',e=>{
+  if(!dragOff)return;
+  const r=$('previewWrap').getBoundingClientRect();
+  let x=(e.clientX-r.left-dragOff.x)/r.width, y=(e.clientY-r.top-dragOff.y)/r.height;
+  x=Math.min(Math.max(x,0),1-dragOff.lw/r.width);
+  y=Math.min(Math.max(y,0),1-dragOff.lh/r.height);
+  state.custom={x,y};
+  const d=$('logoDrag');d.style.left=(x*100)+'%';d.style.top=(y*100)+'%';
+});
+$('logoDrag').addEventListener('pointerup',()=>{dragOff=null;log('Đã đặt logo tại vị trí kéo thả.');});
 function canvasBlob(canvas){
   return new Promise(res=>canvas.toBlob(res,$('format').value,$('quality').value/100));
 }
