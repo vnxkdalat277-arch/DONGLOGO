@@ -9,3 +9,10 @@ Website tĩnh chạy trên GitHub Pages, xử lý ảnh hoàn toàn ngay trên t
 - Trình duyệt không hỗ trợ ghi thư mục sẽ tải về một file ZIP.
 
 Ảnh không được tải lên máy chủ nào.
+
+## Bảo vệ danh tính người yếu thế / bệnh nhân
+
+- Bật/tắt trong mục Tinh chỉnh. Khi bật, web tự dò vị trí khuôn mặt ngay trên trình duyệt (MediaPipe Face Detector chạy cục bộ), mặc định làm mờ mắt mọi khuôn mặt.
+- Bấm vào khuôn mặt nhân viên trong ảnh xem trước để giữ nguyên (khung xanh), các khuôn mặt còn lại vẫn mờ mắt (khung đỏ).
+- Trước khi xuất hàng loạt, web đưa rà soát từng ảnh; thêm/xóa khung mặt thủ công khi máy sót; chỉnh mức mờ và kích thước dải che mắt.
+- Chỉ phát hiện vị trí khuôn mặt, không nhận diện danh tính người, ảnh không gửi lên máy chủ. Máy không tự phân biệt bệnh nhân với nhân viên nên bước bấm giữ mặt nhân viên là chốt an toàn.
