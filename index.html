@@ -384,10 +384,10 @@ async function getDetector(){
   if(state.detector)return state.detector;
   if(!state.detectorPromise){
     state.detectorPromise=(async()=>{
-      const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
-      const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      const vision=await import('./mediapipe/vision_bundle.mjs');
+      const fileset=await vision.FilesetResolver.forVisionTasks('./mediapipe/wasm');
       state.detector=await vision.FaceDetector.createFromOptions(fileset,{
-        baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',delegate:'GPU'},
+        baseOptions:{modelAssetPath:'./mediapipe/blaze_face_short_range.tflite',delegate:'GPU'},
         runningMode:'IMAGE',minDetectionConfidence:0.35});
       return state.detector;
     })();
