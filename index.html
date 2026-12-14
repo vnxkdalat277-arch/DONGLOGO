@@ -35,7 +35,7 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <div class="wrap">
 <header><img id="logoImg" alt="Logo Caritas Đà Lạt"><div>
 <h1>ĐÓNG LOGO</h1>
-<p>Chọn thư mục ảnh gốc, chọn thư mục lưu — còn lại web tự lo. Ảnh xử lý ngay trên máy của anh, không tải lên đâu cả.</p>
+<p>Chọn thư mục ảnh gốc, chọn thư mục lưu — còn lại web tự lo. Ảnh xử lý ngay trên máy này, không tải lên đâu cả. Logo và thông số đã chỉnh được web nhớ lại cho lần sau.</p>
 </div></header>
 
 <div class="grid">
@@ -86,9 +86,10 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <input type="range" id="quality" min="70" max="100" value="92">
 <label>Logo đang dùng</label>
 <button type="button" id="addLogo" style="width:100%">➕ Thêm logo mới từ máy</button>
+<button type="button" id="resetLogo" class="ghost" style="width:100%;margin-top:8px">Dùng lại logo Caritas Đà Lạt mặc định</button>
 <input type="file" id="customLogo" accept="image/*" style="display:none">
 <div class="path" id="logoName">Logo mặc định: Caritas Đà Lạt</div>
-<p class="note">Mặc định dùng logo Caritas Đà Lạt. Kéo thả logo trực tiếp trên ảnh xem trước để đặt đúng chỗ, hoặc chọn vị trí 9 ô. Ảnh nhỏ hơn cạnh dài đã chọn sẽ giữ nguyên kích thước, không phóng to làm mờ.</p>
+<p class="note">Logo mới thêm và mọi thông số chỉnh sẽ được nhớ ngay trên trình duyệt này, lần sau mở web là dùng tiếp, không phải chỉnh lại. Kéo thả logo trực tiếp trên ảnh xem trước để đặt đúng chỗ, hoặc chọn vị trí 9 ô. Ảnh nhỏ hơn cạnh dài đã chọn sẽ giữ nguyên kích thước, không phóng to làm mờ.</p>
 </section>
 </div>
 <footer>Caritas Đà Lạt — Đóng logo, cân màu trung tính, xuất cạnh dài 2048px</footer>
@@ -98,33 +99,78 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <script>
 const $=id=>document.getElementById(id);
 const state={inDir:null,outDir:null,files:[],pos:'br',custom:null,logo:null,running:false};
+const SETTINGS_KEY='donglogo-settings-v1',LOGO_KEY='donglogo-logo-v1';
+function saveSettings(){
+  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({
+    pos:state.pos,custom:state.custom,recursive:$('recursive').checked,
+    size:$('size').value,opacity:$('opacity').value,margin:$('margin').value,
+    autoColor:$('autoColor').checked,colorStrength:$('colorStrength').value,
+    sharpen:$('sharpen').checked,longEdge:$('longEdge').value,
+    format:$('format').value,quality:$('quality').value}));}catch(e){}
+}
+function restoreSettings(){
+  try{
+    const v=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');if(!v)return;
+    if(v.pos)state.pos=v.pos;
+    if(v.custom&&isFinite(v.custom.x)&&isFinite(v.custom.y))state.custom=v.custom;
+    for(const id of ['size','opacity','margin','colorStrength','longEdge','format','quality'])
+      if(v[id]!=null)$(id).value=v[id];
+    for(const id of ['recursive','autoColor','sharpen'])
+      if(typeof v[id]==='boolean')$(id).checked=v[id];
+    for(const [id,out] of [['size','sizeVal'],['opacity','opVal'],['margin','mgVal'],['colorStrength','ccVal'],['quality','qVal']])
+      $(out).textContent=$(id).value;
+  }catch(e){}
+}
+restoreSettings();
 const posNames={tl:'↖',tc:'↑',tr:'↗',ml:'←',mc:'●',mr:'→',bl:'↙',bc:'↓',br:'↘'};
 for(const k of Object.keys(posNames)){
   const b=document.createElement('button');b.textContent=posNames[k];b.title=k;
   if(k===state.pos)b.classList.add('on');
-  b.onclick=()=>{state.pos=k;state.custom=null;document.querySelectorAll('#posGrid button').forEach(x=>x.classList.remove('on'));b.classList.add('on');previewFirst();};
+  b.onclick=()=>{state.pos=k;state.custom=null;saveSettings();document.querySelectorAll('#posGrid button').forEach(x=>x.classList.remove('on'));b.classList.add('on');previewFirst();};
   $('posGrid').appendChild(b);
 }
 function log(m){const el=$('log');el.textContent+=(el.textContent?'\n':'')+m;el.scrollTop=el.scrollHeight;}
 function setStatus(m){$('status').textContent=m;}
 for(const [id,out] of [['size','sizeVal'],['opacity','opVal'],['margin','mgVal'],['colorStrength','ccVal'],['quality','qVal']]){
-  $(id).addEventListener('input',()=>{$(out).textContent=$(id).value;previewFirst();});
+  $(id).addEventListener('input',()=>{$(out).textContent=$(id).value;saveSettings();previewFirst();});
 }
-for(const id of ['autoColor','sharpen','longEdge','format'])$(id).addEventListener('change',previewFirst);
+for(const id of ['autoColor','sharpen','longEdge','format','recursive'])$(id).addEventListener('change',()=>{saveSettings();previewFirst();});
 
 async function loadLogo(src){
   const img=new Image();img.src=src;await img.decode();state.logo=img;$('logoImg').src=src;$('logoDrag').src=src;
 }
-loadLogo(window.DONGLOGO_LOGO);
+(async()=>{
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(LOGO_KEY)||'null');}catch(e){}
+  if(saved&&saved.src){
+    await loadLogo(saved.src);
+    $('logoName').textContent='Logo đã nhớ: '+(saved.name||'logo của Sếp');
+  }else await loadLogo(window.DONGLOGO_LOGO);
+})();
 $('addLogo').onclick=()=>$('customLogo').click();
 $('customLogo').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   await loadLogo(URL.createObjectURL(f));
-  $('logoName').innerHTML='<span class="ok">Logo mới:</span> '+f.name;
-  log('Đã thêm logo mới: '+f.name+'. Kéo thả trên ảnh xem trước để đặt vị trí, thanh trượt để chỉnh kích thước.');
+  $('logoName').textContent='Logo mới: '+f.name;
+  try{
+    const sc=Math.min(1,1024/state.logo.naturalWidth);
+    const c=document.createElement('canvas');
+    c.width=Math.round(state.logo.naturalWidth*sc);c.height=Math.round(state.logo.naturalHeight*sc);
+    c.getContext('2d').drawImage(state.logo,0,0,c.width,c.height);
+    localStorage.setItem(LOGO_KEY,JSON.stringify({name:f.name,src:c.toDataURL('image/png')}));
+    log('Đã thêm và nhớ logo mới: '+f.name+'. Lần sau mở web, logo này vẫn còn. Kéo thả trên ảnh xem trước để đặt vị trí, thanh trượt để chỉnh kích thước.');
+  }catch(e){
+    log('Đã thêm logo mới: '+f.name+' (logo hơi nặng nên web chưa nhớ lại được cho lần sau).');
+  }
   previewFirst();
 });
 
+$('resetLogo').onclick=async()=>{
+  try{localStorage.removeItem(LOGO_KEY);}catch(e){}
+  await loadLogo(window.DONGLOGO_LOGO);
+  $('logoName').textContent='Logo mặc định: Caritas Đà Lạt';
+  log('Đã dùng lại logo Caritas Đà Lạt mặc định.');
+  previewFirst();
+};
 const IMG_RE=/\.(jpe?g|png|webp|bmp|gif|avif)$/i;
 async function collect(dir,prefix,out){
   for await(const h of dir.values()){
@@ -281,17 +327,18 @@ $('logoDrag').addEventListener('pointermove',e=>{
   state.custom={x,y};
   const d=$('logoDrag');d.style.left=(x*100)+'%';d.style.top=(y*100)+'%';
 });
-$('logoDrag').addEventListener('pointerup',()=>{dragOff=null;log('Đã đặt logo tại vị trí kéo thả.');});
+$('logoDrag').addEventListener('pointerup',()=>{dragOff=null;saveSettings();log('Đã đặt logo tại vị trí kéo thả và nhớ lại cho lần sau.');});
 function canvasBlob(canvas){
   return new Promise(res=>canvas.toBlob(res,$('format').value,$('quality').value/100));
 }
 async function writeOut(rel,blob){
   const parts=rel.split('/');let dir=state.outDir;
   for(const p of parts.slice(0,-1))dir=await dir.getDirectoryHandle(p,{create:true});
-  let name=parts[parts.length-1],i=1;
+  const base=parts[parts.length-1],dot=base.lastIndexOf('.');
+  let name=base,i=1;
   while(true){
-    try{await dir.getFileHandle(name);const dot=name.lastIndexOf('.');
-      name=name.slice(0,dot)+' ('+(++i)+')'+name.slice(dot);
+    try{await dir.getFileHandle(name);
+      name=base.slice(0,dot)+' ('+(++i)+')'+base.slice(dot);
     }catch(e){break;}
   }
   const fh=await dir.getFileHandle(name,{create:true});
@@ -349,7 +396,7 @@ $('run').onclick=async()=>{
   log('Hoàn tất: '+done+' thành công, '+failed+' lỗi.');
   state.running=false;updateRun();
 };
-if(!window.showDirectoryPicker)log('Trình duyệt này chưa hỗ trợ chọn thư mục ghi trực tiếp. Anh dùng Chrome/Edge để ghi thẳng vào thư mục, hoặc cứ chọn ảnh rồi web tải ZIP.');
+if(!window.showDirectoryPicker)log('Trình duyệt này chưa hỗ trợ chọn thư mục ghi trực tiếp. Hãy dùng Chrome/Edge để ghi thẳng vào thư mục, hoặc cứ chọn ảnh rồi web tải ZIP.');
 </script>
 </body>
 </html>
