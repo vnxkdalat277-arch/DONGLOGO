@@ -391,40 +391,154 @@ async function getDetector(){
   if(state.detector)return state.detector;
   if(!state.detectorPromise){
     state.detectorPromise=(async()=>{
-      const vision=await import('./mediapipe/vision_bundle.mjs');
-      const b64ToBytes=async url=>{
-        const t=await (await fetch(url)).text();
+      const ort=await import('./yunet/ort.wasm.min.mjs');
+      const b64ToBytes=t=>{
         const bin=atob(t.trim());const bytes=new Uint8Array(bin.length);
         for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
         return bytes;
       };
+      const fetchText=async url=>{
+        const r=await fetch(url);if(!r.ok)throw new Error('Không tải được '+url);
+        return r.text();
+      };
       const wasmParts=[];
-      for(let i=0;i<7;i++)wasmParts.push(await (await fetch('./mediapipe/wasm/vision_wasm_internal.wasm.b64.part0'+i)).text());
-      const wasmBin=atob(wasmParts.join('').trim());
-      const wasmBytes=new Uint8Array(wasmBin.length);
-      for(let i=0;i<wasmBin.length;i++)wasmBytes[i]=wasmBin.charCodeAt(i);
-      const modelBytes=await b64ToBytes('./mediapipe/blaze_face_short_range.tflite.b64');
-      const fileset={wasmLoaderPath:'./mediapipe/wasm/vision_wasm_internal.js',
-        wasmBinaryPath:URL.createObjectURL(new Blob([wasmBytes],{type:'application/wasm'}))};
-      state.detector=await vision.FaceDetector.createFromOptions(fileset,{
-        baseOptions:{modelAssetBuffer:modelBytes,delegate:'GPU'},
-        runningMode:'IMAGE',minDetectionConfidence:0.35});
+      for(let i=0;i<3;i++)wasmParts.push(await fetchText('./yunet/ort-wasm.gz.b64.part0'+i));
+      const gzBytes=b64ToBytes(wasmParts.join(''));
+      let wasmBytes;
+      if(window.DecompressionStream){
+        const stream=new Blob([gzBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        wasmBytes=new Uint8Array(await new Response(stream).arrayBuffer());
+      }else{
+        throw new Error('Trình duyệt chưa hỗ trợ giải nén bộ dò mặt, Sếp dùng Chrome hoặc Edge giúp em ạ');
+      }
+      const modelBytes=b64ToBytes(await fetchText('./yunet/model.onnx.b64'));
+      ort.env.wasm.numThreads=1;
+      ort.env.wasm.simd=true;
+      ort.env.wasm.wasmPaths={
+        mjs:new URL('./yunet/ort-wasm-simd-threaded.mjs',location.href).href,
+        wasm:URL.createObjectURL(new Blob([wasmBytes],{type:'application/wasm'}))
+      };
+      const session=await ort.InferenceSession.create(modelBytes,{
+        executionProviders:['wasm'],graphOptimizationLevel:'all'});
+      state.detector={ort,session};
       return state.detector;
     })();
   }
   return state.detectorPromise;
 }
+function faceIoU(a,b){
+  const x1=Math.max(a.x,b.x),y1=Math.max(a.y,b.y);
+  const x2=Math.min(a.x+a.w,b.x+b.w),y2=Math.min(a.y+a.h,b.y+b.h);
+  const inter=Math.max(0,x2-x1)*Math.max(0,y2-y1);
+  return inter/Math.max(1e-9,a.w*a.h+b.w*b.h-inter);
+}
+function faceOverlapMin(a,b){
+  const x1=Math.max(a.x,b.x),y1=Math.max(a.y,b.y);
+  const x2=Math.min(a.x+a.w,b.x+b.w),y2=Math.min(a.y+a.h,b.y+b.h);
+  const inter=Math.max(0,x2-x1)*Math.max(0,y2-y1);
+  return inter/Math.max(1e-9,Math.min(a.w*a.h,b.w*b.h));
+}
 async function detectFaces(file){
   const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
   const W=bmp.width,H=bmp.height;
-  const det=await getDetector();
-  const res=det.detect(bmp);
+  const {ort,session}=await getDetector();
+  const raw=[];
+  const passes=[];
+  const fullScale=Math.min(1,1024/Math.max(W,H));
+  passes.push({x:0,y:0,w:W,h:H,tw:Math.max(320,Math.round(W*fullScale/32)*32),flip:false,label:'toàn ảnh'});
+  passes.push({x:0,y:0,w:W,h:H,tw:Math.max(320,Math.round(W*fullScale/32)*32),flip:true,label:'toàn ảnh lật'});
+  for(const [grid,ov,target] of [[2,.35,768],[3,.4,640]]){
+    const tw=W/(grid-(grid-1)*ov),th=H/(grid-(grid-1)*ov);
+    const sx=tw*(1-ov),sy=th*(1-ov);
+    for(let gy=0;gy<grid;gy++)for(let gx=0;gx<grid;gx++){
+      const x=Math.round(gx*sx),y=Math.round(gy*sy);
+      const w=Math.round(Math.min(W,x+tw))-x,h=Math.round(Math.min(H,y+th))-y;
+      passes.push({x,y,w,h,tw:target,flip:false,label:'ô cắt '+grid+'×'+grid});
+      passes.push({x,y,w,h,tw:target,flip:true,label:'ô cắt '+grid+'×'+grid+' lật'});
+    }
+  }
+  let passNo=0;
+  for(const pass of passes){
+    passNo++;
+    $('privacyStatus').textContent='Đang quét khuôn mặt lượt '+passNo+'/'+passes.length+' ('+pass.label+')…';
+    const tw=pass.tw,th=Math.max(320,Math.round(tw*pass.h/pass.w/32)*32);
+    const canvas=document.createElement('canvas');canvas.width=tw;canvas.height=th;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    if(pass.flip){ctx.translate(tw,0);ctx.scale(-1,1);}
+    ctx.drawImage(bmp,pass.x,pass.y,pass.w,pass.h,0,0,tw,th);
+    const px=ctx.getImageData(0,0,tw,th).data;
+    const data=new Float32Array(3*tw*th);
+    for(let i=0;i<tw*th;i++){
+      data[i]=px[i*4+2];data[tw*th+i]=px[i*4+1];data[2*tw*th+i]=px[i*4];
+    }
+    const out=await session.run({input:new ort.Tensor('float32',data,[1,3,th,tw])});
+    const passFaces=[];
+    for(const stride of [8,16,32]){
+      const cls=out['cls_'+stride].data,obj=out['obj_'+stride].data;
+      const bbox=out['bbox_'+stride].data,kps=out['kps_'+stride].data;
+      const cols=tw/stride,rows=th/stride;
+      for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+        const i=r*cols+c,score=Math.sqrt(Math.max(0,cls[i]*obj[i]));
+        if(score<0.30)continue;
+        const cx=(c+bbox[i*4])*stride,cy=(r+bbox[i*4+1])*stride;
+        const bw=Math.exp(bbox[i*4+2])*stride,bh=Math.exp(bbox[i*4+3])*stride;
+        let lx=(cx-bw/2)/tw*pass.w,ly=(cy-bh/2)/th*pass.h;
+        const fw=bw/tw*pass.w,fh=bh/th*pass.h;
+        let eyes=[0,1].map(k=>({
+          x:(c+kps[i*10+k*2])*stride/tw*pass.w,
+          y:(r+kps[i*10+k*2+1])*stride/th*pass.h
+        }));
+        if(pass.flip){
+          lx=pass.w-lx-fw;
+          eyes=eyes.map(e=>({x:pass.w-e.x,y:e.y}));
+        }
+        passFaces.push({
+          x:(pass.x+lx)/W,y:(pass.y+ly)/H,w:fw/W,h:fh/H,score,
+          eyes:eyes.map(e=>({x:(pass.x+e.x)/W,y:(pass.y+e.y)/H})),
+          keep:false,manual:false
+        });
+      }
+    }
+    passFaces.sort((a,b)=>b.score-a.score);
+    for(const f of passFaces)if(raw.every(o=>faceIoU(f,o)<=0.30||o.pass!==passNo))raw.push({...f,pass:passNo});
+    await new Promise(r=>setTimeout(r,0));
+  }
   bmp.close&&bmp.close();
-  const faces=(res.detections||[]).map(d=>{
-    const b=d.boundingBox;
-    const eyes=(d.keypoints||[]).slice(0,2).map(k=>({x:k.x,y:k.y}));
-    return {x:b.originX/W,y:b.originY/H,w:b.width/W,h:b.height/H,eyes:eyes.length===2?eyes:null,keep:false,manual:false};
-  });
+  /* Gộp các lượt quét: chỉ giữ cụm được nhiều lượt cùng xác nhận,
+     để bắt mặt nghiêng/đông người mà không tạo quá nhiều khung thừa. */
+  const clusters=[];
+  for(const f of raw.sort((a,b)=>b.score-a.score)){
+    let found=null;
+    for(const cluster of clusters){
+      const o=cluster[0];
+      const centerDist=Math.hypot((f.x+f.w/2)-(o.x+o.w/2),(f.y+f.h/2)-(o.y+o.h/2));
+      if(faceIoU(f,o)>0.30||(centerDist<0.5*Math.min(f.w,o.w)&&faceIoU(f,o)>0.10)){found=cluster;break;}
+    }
+    if(found)found.push(f);else clusters.push([f]);
+  }
+  const selected=[];
+  for(const cluster of clusters){
+    const top=cluster[0];
+    if(!((cluster.length>=3&&top.score>=0.50)||(cluster.length>=5&&top.score>=0.42)))continue;
+    const areas=cluster.map(f=>f.w*f.h).sort((a,b)=>a-b);
+    const median=areas[Math.floor(areas.length/2)];
+    const candidates=cluster.filter(f=>f.w*f.h>=0.55*median);
+    const pool=candidates.length?candidates:cluster;
+    const face=pool.reduce((best,f)=>
+      (f.score+Math.min(f.w*f.h/Math.max(median,1e-9),2)*0.03>
+       best.score+Math.min(best.w*best.h/Math.max(median,1e-9),2)*0.03)?f:best,pool[0]);
+    const pixelW=face.w*W,pixelH=face.h*H;
+    if(pixelW/pixelH>1.05||pixelW/pixelH<0.30)continue;
+    if(face.h<0.025||face.w<0.011)continue;
+    selected.push({...face,support:cluster.length});
+  }
+  const faces=[];
+  for(const face of selected.sort((a,b)=>(b.w*b.h)-(a.w*a.h))){
+    if(faces.some(o=>faceOverlapMin(face,o)>0.55))continue;
+    faces.push(face);
+  }
+  faces.sort((a,b)=>b.score-a.score);
+  log('Quét mặt '+passes.length+' lượt: '+raw.length+' lượt thấy, gộp còn '+faces.length+' khuôn mặt.');
   return faces;
 }
 async function ensureFaces(item){
@@ -441,9 +555,13 @@ function blurEyeBand(canvas,face){
   let cx,cy,bw,bh;
   if(face.eyes){
     const [a,b]=face.eyes;
-    cx=(a.x+b.x)/2*W; cy=(a.y+b.y)/2*H;
+    /* Mặt nghiêng: điểm mắt máy đoán có thể lệch về tai, nên kéo tâm
+       dải mờ về giữa khung mặt và mở rộng dải để phủ chắc vùng mắt. */
+    cx=((a.x+b.x)/2*0.55+(face.x+face.w/2)*0.45)*W;
+    cy=((a.y+b.y)/2*0.75+(face.y+face.h*0.38)*0.25)*H;
     const eyeDist=Math.max(Math.abs(b.x-a.x)*W,face.w*W*0.35);
-    bw=eyeDist*2.1*bandScale; bh=Math.max(eyeDist*0.85,face.h*H*0.24)*bandScale;
+    bw=Math.max(eyeDist*2.4,face.w*W*1.08)*bandScale;
+    bh=Math.max(eyeDist*0.9,face.h*H*0.34)*bandScale;
   }else{
     cx=(face.x+face.w/2)*W; cy=(face.y+face.h*0.38)*H;
     bw=face.w*W*0.92*bandScale; bh=face.h*H*0.30*bandScale;
