@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ĐÓNG LOGO — Caritas Đà Lạt</title>
-<meta name="description" content="Đóng logo hàng loạt, cân màu trung tính và xuất ảnh cạnh dài 2048px ngay trên trình duyệt.">
+<title>Lười — Đóng logo hàng loạt</title>
+<meta name="description" content="Lười: đóng logo hàng loạt, cân màu trung tính, bảo vệ danh tính và xuất ảnh cạnh dài 2048px ngay trên trình duyệt. Miễn phí, mã nguồn mở MIT.">
 <style>
 :root{--bg:#f7f1e3;--card:#fffdf7;--ink:#3d2c1c;--muted:#7a6a58;--green:#315c4d;--green2:#23483c;--line:#e5d8c2;--gold:#b07d3c}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#f7f1e3,#eef0e4);color:var(--ink)}
@@ -59,8 +59,8 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 </head>
 <body>
 <div class="wrap">
-<header><img id="logoImg" alt="Logo Caritas Đà Lạt"><div>
-<h1>ĐÓNG LOGO</h1>
+<header><img id="logoImg" alt="Logo Lười"><div>
+<h1>LƯỜI</h1>
 <p>Chọn thư mục ảnh gốc, chọn thư mục lưu — còn lại web tự lo. Ảnh xử lý ngay trên máy này, không tải lên đâu cả. Logo và thông số đã chỉnh được web nhớ lại cho lần sau.</p>
 </div></header>
 
@@ -99,7 +99,7 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <button type="button" id="approveImg">✓ Đã rà soát, ảnh tiếp theo</button>
 <button type="button" id="addFace" class="ghost">✏️ Vẽ mờ thủ công</button>
 </div>
-<p class="note">Khung ảnh đã mở rộng: lăn chuột để zoom vào khuôn mặt, kéo ảnh để di chuyển, bấm Vừa khung, 100% hoặc Toàn màn hình khi cần quan sát kỹ. Kéo thả logo trên ảnh xem trước để đặt đúng chỗ. Khi bật bảo vệ danh tính: mọi khuôn mặt mặc định bị làm mờ mắt (khung đỏ), Sếp bấm vào khuôn mặt nhân viên để giữ nguyên (khung xanh), bấm lại để mờ. Nút ✕ trên khung là xóa khung. Máy chỉ tìm vị trí khuôn mặt ngay trên trình duyệt, không gửi ảnh đi đâu và không nhận diện danh tính người.</p>
+<p class="note">Khung ảnh đã mở rộng: lăn chuột để zoom vào khuôn mặt, kéo ảnh để di chuyển, bấm Vừa khung, 100% hoặc Toàn màn hình khi cần quan sát kỹ. Kéo thả logo trên ảnh xem trước để đặt đúng chỗ. Khi bật bảo vệ danh tính: mọi khuôn mặt mặc định bị làm mờ mắt (khung đỏ), Bạn bấm vào khuôn mặt nhân viên để giữ nguyên (khung xanh), bấm lại để mờ. Nút ✕ trên khung là xóa khung. Máy chỉ tìm vị trí khuôn mặt ngay trên trình duyệt, không gửi ảnh đi đâu và không nhận diện danh tính người.</p>
 <div id="log" aria-live="polite"></div>
 <p class="note">Dùng tốt nhất trên Chrome hoặc Edge máy tính để ghi thẳng vào thư mục đã chọn. Tên file gốc được giữ nguyên, cấu trúc thư mục con cũng được giữ. Nếu file đã tồn tại, web tự thêm số thứ tự để không ghi đè.</p>
 </section>
@@ -114,7 +114,7 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <button type="button" id="deletePreset" class="ghost">Xóa preset</button>
 </div>
 <label>Tên preset mới</label>
-<input type="text" id="presetName" placeholder="Ví dụ: Caritas góc trên trái">
+<input type="text" id="presetName" placeholder="Ví dụ: Logo góc trên trái">
 <button type="button" id="savePreset" style="width:100%;margin-top:8px">💾 Lưu thông số hiện tại thành preset</button>
 <div class="path" id="presetStatus">Preset gồm thông số tinh chỉnh và logo đang dùng, lưu trên trình duyệt này cho lần sau.</div>
 </div>
@@ -141,7 +141,7 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <input type="range" id="quality" min="70" max="100" value="100">
 <div class="privacyBox">
 <label class="check" style="margin-top:0"><input type="checkbox" id="privacy" checked> 🛡️ Bảo vệ danh tính: tự động làm mờ mắt mọi khuôn mặt</label>
-<p class="note" style="margin:4px 0">Mặc định mờ mắt tất cả để an toàn cho người yếu thế/bệnh nhân. Sếp bấm vào mặt nhân viên trong ảnh xem trước để giữ nguyên. Máy không tự phân biệt bệnh nhân với nhân viên, bước bấm giữ mặt nhân viên là chốt an toàn của Sếp. Trước khi xuất hàng loạt, web đưa Sếp rà soát từng ảnh.</p>
+<p class="note" style="margin:4px 0">Mặc định mờ mắt tất cả để an toàn cho người yếu thế/bệnh nhân. Bạn bấm vào mặt nhân viên trong ảnh xem trước để giữ nguyên. Máy không tự phân biệt bệnh nhân với nhân viên, bước bấm giữ mặt nhân viên là chốt an toàn của Bạn. Trước khi xuất hàng loạt, web đưa Bạn rà soát từng ảnh.</p>
 <label>Mức làm mờ mắt: <span id="pbVal">80</span>%</label>
 <input type="range" id="privacyBlur" min="30" max="100" value="80">
 <label>Kích thước dải che mắt: <span id="pbandVal">100</span>%</label>
@@ -150,19 +150,19 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 </div>
 <label>Logo đang dùng</label>
 <button type="button" id="addLogo" style="width:100%">➕ Thêm logo mới từ máy</button>
-<button type="button" id="resetLogo" class="ghost" style="width:100%;margin-top:8px">Dùng lại logo Caritas Đà Lạt mặc định</button>
+<button type="button" id="resetLogo" class="ghost" style="width:100%;margin-top:8px">Dùng lại logo Lười mặc định</button>
 <input type="file" id="customLogo" accept="image/*" style="display:none">
-<div class="path" id="logoName">Logo mặc định: Caritas Đà Lạt</div>
+<div class="path" id="logoName">Logo mặc định: Lười</div>
 <p class="note">Logo mới thêm và mọi thông số chỉnh sẽ được nhớ ngay trên trình duyệt này, lần sau mở web là dùng tiếp, không phải chỉnh lại. Kéo thả logo trực tiếp trên ảnh xem trước để đặt đúng chỗ, hoặc chọn vị trí 9 ô. Ảnh nhỏ hơn cạnh dài đã chọn sẽ giữ nguyên kích thước, không phóng to làm mờ.</p>
 </section>
 </div>
-<footer>Caritas Đà Lạt — Đóng logo, cân màu trung tính, xuất cạnh dài 2048px</footer>
+<footer>Lười — Đóng logo, cân màu trung tính, bảo vệ danh tính, xuất cạnh dài 2048px · Mã nguồn mở MIT</footer>
 </div>
 
 <script src="logo.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const state={inDir:null,outDir:null,files:[],pos:'tl',custom:null,logo:null,logoSrc:null,logoName:'Caritas Đà Lạt',running:false,faces:new Map(),reviewed:new Set(),previewIndex:0,pendingExport:false,addFaceMode:false,detector:null,detectorPromise:null,previewW:0,previewH:0,view:{scale:1,fit:1,tx:0,ty:0}};
+const state={inDir:null,outDir:null,files:[],pos:'tl',custom:null,logo:null,logoSrc:null,logoName:'Lười',running:false,faces:new Map(),reviewed:new Set(),previewIndex:0,pendingExport:false,addFaceMode:false,detector:null,detectorPromise:null,previewW:0,previewH:0,view:{scale:1,fit:1,tx:0,ty:0}};
 const SETTINGS_KEY='donglogo-settings-v1',LOGO_KEY='donglogo-logo-v1',PRESETS_KEY='donglogo-presets-v1';
 const DEFAULT_SETTINGS={pos:'tl',custom:null,recursive:true,size:'10',opacity:'100',margin:'5',autoColor:true,colorStrength:'100',sharpen:true,longEdge:'2048',format:'image/jpeg',quality:'100',privacy:true,privacyBlur:'80',privacyBand:'100'};
 function collectSettings(){
@@ -228,9 +228,9 @@ function currentLogoForPreset(){
 (async()=>{
   let saved=null;try{saved=JSON.parse(localStorage.getItem(LOGO_KEY)||'null');}catch(e){}
   if(saved&&saved.src){
-    await loadLogo(saved.src,saved.name||'logo của Sếp');
-    $('logoName').textContent='Logo đã nhớ: '+(saved.name||'logo của Sếp');
-  }else await loadLogo(window.DONGLOGO_LOGO,'Caritas Đà Lạt');
+    await loadLogo(saved.src,saved.name||'logo của bạn');
+    $('logoName').textContent='Logo đã nhớ: '+(saved.name||'logo của bạn');
+  }else await loadLogo(window.DONGLOGO_LOGO,'Lười');
 })();
 $('addLogo').onclick=()=>$('customLogo').click();
 $('customLogo').addEventListener('change',async e=>{
@@ -252,9 +252,9 @@ $('customLogo').addEventListener('change',async e=>{
 
 $('resetLogo').onclick=async()=>{
   try{localStorage.removeItem(LOGO_KEY);}catch(e){}
-  await loadLogo(window.DONGLOGO_LOGO,'Caritas Đà Lạt');
-  $('logoName').textContent='Logo mặc định: Caritas Đà Lạt';
-  log('Đã dùng lại logo Caritas Đà Lạt mặc định.');
+  await loadLogo(window.DONGLOGO_LOGO,'Lười');
+  $('logoName').textContent='Logo mặc định: Lười';
+  log('Đã dùng lại logo Lười mặc định.');
   previewFirst();
 };
 function loadPresets(){
@@ -264,7 +264,7 @@ function storePresets(list){localStorage.setItem(PRESETS_KEY,JSON.stringify(list
 function renderPresets(selected){
   const list=loadPresets(),sel=$('presetList');sel.innerHTML='';
   const def=document.createElement('option');def.value='__default__';
-  def.textContent='Mặc định của Sếp (góc trên trái, logo 10%, mép 5%, cân màu 100%, 2048px JPEG)';
+  def.textContent='Mặc định (góc trên trái, logo 10%, mép 5%, cân màu 100%, 2048px JPEG)';
   sel.appendChild(def);
   for(const pr of list){
     const o=document.createElement('option');o.value=pr.name;o.textContent=pr.name;sel.appendChild(o);
@@ -275,7 +275,7 @@ function renderPresets(selected){
 $('presetList').addEventListener('change',()=>{$('deletePreset').disabled=$('presetList').value==='__default__';});
 $('savePreset').onclick=()=>{
   const name=$('presetName').value.trim();
-  if(!name){$('presetStatus').textContent='Sếp nhập tên preset trước giúp em ạ.';$('presetName').focus();return;}
+  if(!name){$('presetStatus').textContent='Bạn nhập tên preset trước giúp nhé.';$('presetName').focus();return;}
   const list=loadPresets().filter(pr=>pr.name!==name);
   list.push({name,settings:collectSettings(),logo:currentLogoForPreset(),savedAt:new Date().toISOString()});
   try{
@@ -283,15 +283,15 @@ $('savePreset').onclick=()=>{
     $('presetStatus').textContent='Đã lưu preset “'+name+'”. Lần sau mở web, chọn preset rồi bấm Áp dụng là dùng ngay.';
     log('Đã lưu preset: '+name);
   }catch(e){
-    $('presetStatus').textContent='Chưa lưu được preset vì bộ nhớ trình duyệt đã đầy. Sếp xóa bớt preset cũ giúp em ạ.';
+    $('presetStatus').textContent='Chưa lưu được preset vì bộ nhớ trình duyệt đã đầy. Bạn xóa bớt preset cũ giúp nhé.';
   }
 };
 $('applyPreset').onclick=async()=>{
   const name=$('presetList').value;
   if(name==='__default__'){
     applySettings(DEFAULT_SETTINGS);saveSettings();
-    $('presetStatus').textContent='Đã áp dụng thông số mặc định của Sếp.';
-    log('Đã áp dụng preset mặc định của Sếp.');previewFirst();return;
+    $('presetStatus').textContent='Đã áp dụng thông số mặc định.';
+    log('Đã áp dụng preset mặc định.');previewFirst();return;
   }
   const pr=loadPresets().find(x=>x.name===name);
   if(!pr){$('presetStatus').textContent='Không thấy preset này nữa ạ.';renderPresets();return;}
@@ -301,8 +301,8 @@ $('applyPreset').onclick=async()=>{
     $('logoName').textContent='Logo theo preset: '+(pr.logo.name||name);
     try{localStorage.setItem(LOGO_KEY,JSON.stringify(pr.logo));}catch(e){}
   }else{
-    await loadLogo(window.DONGLOGO_LOGO,'Caritas Đà Lạt');
-    $('logoName').textContent='Logo mặc định: Caritas Đà Lạt';
+    await loadLogo(window.DONGLOGO_LOGO,'Lười');
+    $('logoName').textContent='Logo mặc định: Lười';
     try{localStorage.removeItem(LOGO_KEY);}catch(e){}
   }
   $('presetStatus').textContent='Đã áp dụng preset “'+name+'”.';
@@ -430,7 +430,7 @@ async function getDetector(){
         const stream=new Blob([gzBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
         wasmBytes=new Uint8Array(await new Response(stream).arrayBuffer());
       }else{
-        throw new Error('Trình duyệt chưa hỗ trợ giải nén bộ dò mặt, Sếp dùng Chrome hoặc Edge giúp em ạ');
+        throw new Error('Trình duyệt chưa hỗ trợ giải nén bộ dò mặt, Bạn dùng Chrome hoặc Edge giúp nhé');
       }
       const modelBytes=b64ToBytes(await fetchText('./yunet/model.onnx.b64'));
       ort.env.wasm.numThreads=1;
@@ -566,7 +566,7 @@ async function ensureFaces(item){
   if(state.faces.has(item.rel))return state.faces.get(item.rel);
   let faces=[];
   try{faces=await detectFaces(await fileOf(item));}
-  catch(e){log('Chưa dò được khuôn mặt trong '+item.rel+' ('+e.message+'). Sếp thêm khung mặt thủ công giúp em ạ.');}
+  catch(e){log('Chưa dò được khuôn mặt trong '+item.rel+' ('+e.message+'). Bạn thêm khung mặt thủ công giúp nhé.');}
   state.faces.set(item.rel,faces);
   return faces;
 }
@@ -617,7 +617,7 @@ function renderFaceLayer(){
   $('reviewInfo').textContent='Ảnh '+(state.previewIndex+1)+'/'+state.files.length+' — '+item.rel.split('/').pop()+' · '+faces.length+' khuôn mặt · đã rà soát '+state.reviewed.size+'/'+state.files.length;
   $('privacyStatus').textContent=faces.length
     ?'Khung đỏ: mờ mắt. Bấm vào mặt nhân viên để giữ nguyên (khung xanh).'
-    :'Không thấy khuôn mặt nào trong ảnh này. Nếu máy sót, Sếp bấm “Vẽ mờ thủ công” rồi quét chuột vẽ chọn liên tục lên từng khuôn mặt, vẽ hết bấm “Dừng vẽ mờ” giúp em ạ.';
+    :'Không thấy khuôn mặt nào trong ảnh này. Nếu máy sót, Bạn bấm “Vẽ mờ thủ công” rồi quét chuột vẽ chọn liên tục lên từng khuôn mặt, vẽ hết bấm “Dừng vẽ mờ” giúp nhé.';
   faces.forEach((f,i)=>{
     const d=document.createElement('div');
     d.className='faceBox'+(f.keep?' keep':'');
@@ -661,7 +661,7 @@ function setDrawMode(on){
   $('previewWrap').classList.toggle('drawing',on);
   $('drawRect').style.display='none';
   if(on){
-    $('privacyStatus').textContent='Đang vẽ mờ thủ công: Sếp quét chuột vẽ chọn liên tục lên từng khuôn mặt, mỗi nét là một vùng mờ. Vẽ hết rồi bấm “Dừng vẽ mờ”.';
+    $('privacyStatus').textContent='Đang vẽ mờ thủ công: Bạn quét chuột vẽ chọn liên tục lên từng khuôn mặt, mỗi nét là một vùng mờ. Vẽ hết rồi bấm “Dừng vẽ mờ”.';
     log('Bật vẽ mờ thủ công: quét chuột vẽ chọn liên tục lên các khuôn mặt, vẽ hết bấm Dừng vẽ mờ.');
   }else{
     log('Đã dừng vẽ mờ thủ công.');
@@ -705,7 +705,7 @@ $('drawLayer').addEventListener('pointerup',e=>{
   state.faces.set(item.rel,faces);
   state.reviewed.delete(item.rel);
   renderFaceLayer();previewFirst();
-  $('privacyStatus').textContent='Đã thêm 1 vùng mờ ('+faces.length+' khuôn mặt trong ảnh). Sếp quét tiếp khuôn mặt khác, vẽ hết bấm “Dừng vẽ mờ”. Vùng thừa: dừng vẽ rồi bấm ✕ trên khung để xóa.';
+  $('privacyStatus').textContent='Đã thêm 1 vùng mờ ('+faces.length+' khuôn mặt trong ảnh). Bạn quét tiếp khuôn mặt khác, vẽ hết bấm “Dừng vẽ mờ”. Vùng thừa: dừng vẽ rồi bấm ✕ trên khung để xóa.';
 });
 $('drawLayer').addEventListener('pointercancel',()=>{manualDrag=null;$('drawRect').style.display='none';});
 
@@ -811,7 +811,7 @@ $('zoomFull').onclick=async()=>{
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
     else await vp.requestFullscreen();
-  }catch(e){log('Trình duyệt chưa cho mở toàn màn hình, Sếp dùng khung lớn hiện tại giúp em ạ.');}
+  }catch(e){log('Trình duyệt chưa cho mở toàn màn hình, Bạn dùng khung lớn hiện tại giúp nhé.');}
 };
 document.addEventListener('fullscreenchange',()=>setTimeout(()=>fitView(false),60));
 window.addEventListener('resize',()=>{if($('previewViewport').style.display==='block')fitView(false);});
@@ -955,8 +955,8 @@ $('run').onclick=async()=>{
   if($('privacy').checked&&state.reviewed.size<state.files.length){
     state.pendingExport=true;
     const idx=state.files.findIndex(f=>!state.reviewed.has(f.rel));
-    log('Bảo vệ danh tính đang bật: Sếp rà soát từng ảnh trước khi xuất giúp em ạ. Mặc định mờ mắt mọi khuôn mặt, Sếp bấm vào mặt nhân viên để giữ nguyên, rồi bấm “Đã rà soát”.');
-    setStatus('Đang chờ Sếp rà soát khuôn mặt từng ảnh…');
+    log('Bảo vệ danh tính đang bật: Bạn rà soát từng ảnh trước khi xuất giúp nhé. Mặc định mờ mắt mọi khuôn mặt, Bạn bấm vào mặt nhân viên để giữ nguyên, rồi bấm “Đã rà soát”.');
+    setStatus('Đang chờ Bạn rà soát khuôn mặt từng ảnh…');
     await showPreviewIndex(idx<0?0:idx);
     $('previewViewport').scrollIntoView({behavior:'smooth',block:'center'});
     return;
