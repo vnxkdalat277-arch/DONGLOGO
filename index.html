@@ -19,7 +19,7 @@ button{border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:
 button:hover{background:var(--green2)}button:disabled{opacity:.45;cursor:not-allowed}button.ghost{background:#efe6d2;color:var(--ink)}
 .path{color:var(--muted);font-size:14px;margin-top:6px;word-break:break-all}.ok{color:var(--green);font-weight:650}
 label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}input[type=range]{width:100%;accent-color:var(--green)}
-select,input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px}
+select,input[type=number],input[type=text]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;gap:9px;align-items:center;font-weight:550;margin:12px 0}.check input{width:18px;height:18px;accent-color:var(--green)}
 .pos{display:grid;grid-template-columns:repeat(3,44px);gap:6px}.pos button{padding:10px 0;background:#efe6d2;color:var(--ink)}.pos button.on{background:var(--green);color:#fff}
 #previewWrap{position:relative;display:none;line-height:0}#preview{width:100%;height:auto;background:#e9e2d2;border-radius:14px;display:block}
@@ -63,17 +63,29 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 
 <section class="card">
 <h2>Tinh chỉnh</h2>
+<div style="border:1px solid var(--line);border-radius:14px;padding:14px;background:#fffaf0">
+<label style="margin-top:0">Preset đã lưu</label>
+<select id="presetList"></select>
+<div class="row" style="margin-top:8px">
+<button type="button" id="applyPreset">Áp dụng preset</button>
+<button type="button" id="deletePreset" class="ghost">Xóa preset</button>
+</div>
+<label>Tên preset mới</label>
+<input type="text" id="presetName" placeholder="Ví dụ: Caritas góc trên trái">
+<button type="button" id="savePreset" style="width:100%;margin-top:8px">💾 Lưu thông số hiện tại thành preset</button>
+<div class="path" id="presetStatus">Preset gồm thông số tinh chỉnh và logo đang dùng, lưu trên trình duyệt này cho lần sau.</div>
+</div>
 <label>Vị trí logo</label>
 <div class="pos" id="posGrid"></div>
-<label>Kích thước logo: <span id="sizeVal">18</span>% chiều ngang ảnh</label>
-<input type="range" id="size" min="6" max="45" value="18">
-<label>Độ mờ logo: <span id="opVal">92</span>%</label>
-<input type="range" id="opacity" min="20" max="100" value="92">
-<label>Khoảng cách mép: <span id="mgVal">3</span>%</label>
-<input type="range" id="margin" min="0" max="10" value="3">
+<label>Kích thước logo: <span id="sizeVal">10</span>% chiều ngang ảnh</label>
+<input type="range" id="size" min="6" max="45" value="10">
+<label>Độ mờ logo: <span id="opVal">100</span>%</label>
+<input type="range" id="opacity" min="20" max="100" value="100">
+<label>Khoảng cách mép: <span id="mgVal">5</span>%</label>
+<input type="range" id="margin" min="0" max="10" value="5">
 <label class="check"><input type="checkbox" id="autoColor" checked> Cân màu trung tính và cân sáng tự động</label>
-<label>Mức cân màu: <span id="ccVal">70</span>%</label>
-<input type="range" id="colorStrength" min="0" max="100" value="70">
+<label>Mức cân màu: <span id="ccVal">100</span>%</label>
+<input type="range" id="colorStrength" min="0" max="100" value="100">
 <label class="check"><input type="checkbox" id="sharpen" checked> Tăng nét nhẹ sau khi thu nhỏ</label>
 <div class="row">
 <div><label>Cạnh dài tối đa (px)</label><input type="number" id="longEdge" value="2048" min="320" max="6000" step="1"></div>
@@ -82,8 +94,8 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <option value="image/webp">WebP chất lượng cao</option>
 <option value="image/png">PNG</option></select></div>
 </div>
-<label>Chất lượng nén: <span id="qVal">92</span>%</label>
-<input type="range" id="quality" min="70" max="100" value="92">
+<label>Chất lượng nén: <span id="qVal">100</span>%</label>
+<input type="range" id="quality" min="70" max="100" value="100">
 <label>Logo đang dùng</label>
 <button type="button" id="addLogo" style="width:100%">➕ Thêm logo mới từ máy</button>
 <button type="button" id="resetLogo" class="ghost" style="width:100%;margin-top:8px">Dùng lại logo Caritas Đà Lạt mặc định</button>
@@ -98,33 +110,41 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <script src="logo.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const state={inDir:null,outDir:null,files:[],pos:'br',custom:null,logo:null,running:false};
-const SETTINGS_KEY='donglogo-settings-v1',LOGO_KEY='donglogo-logo-v1';
-function saveSettings(){
-  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({
-    pos:state.pos,custom:state.custom,recursive:$('recursive').checked,
+const state={inDir:null,outDir:null,files:[],pos:'tl',custom:null,logo:null,logoSrc:null,logoName:'Caritas Đà Lạt',running:false};
+const SETTINGS_KEY='donglogo-settings-v1',LOGO_KEY='donglogo-logo-v1',PRESETS_KEY='donglogo-presets-v1';
+const DEFAULT_SETTINGS={pos:'tl',custom:null,recursive:true,size:'10',opacity:'100',margin:'5',autoColor:true,colorStrength:'100',sharpen:true,longEdge:'2048',format:'image/jpeg',quality:'100'};
+function collectSettings(){
+  return {pos:state.pos,custom:state.custom,recursive:$('recursive').checked,
     size:$('size').value,opacity:$('opacity').value,margin:$('margin').value,
     autoColor:$('autoColor').checked,colorStrength:$('colorStrength').value,
     sharpen:$('sharpen').checked,longEdge:$('longEdge').value,
-    format:$('format').value,quality:$('quality').value}));}catch(e){}
+    format:$('format').value,quality:$('quality').value};
+}
+function applySettings(v){
+  if(!v)return;
+  if(v.pos)state.pos=v.pos;
+  state.custom=(v.custom&&isFinite(v.custom.x)&&isFinite(v.custom.y))?v.custom:null;
+  for(const id of ['size','opacity','margin','colorStrength','longEdge','format','quality'])
+    if(v[id]!=null)$(id).value=v[id];
+  for(const id of ['recursive','autoColor','sharpen'])
+    if(typeof v[id]==='boolean')$(id).checked=v[id];
+  for(const [id,out] of [['size','sizeVal'],['opacity','opVal'],['margin','mgVal'],['colorStrength','ccVal'],['quality','qVal']])
+    $(out).textContent=$(id).value;
+  document.querySelectorAll('#posGrid button').forEach(b=>b.classList.toggle('on',b.dataset.pos===state.pos&&!state.custom));
+}
+function saveSettings(){
+  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(collectSettings()));}catch(e){}
 }
 function restoreSettings(){
   try{
-    const v=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');if(!v)return;
-    if(v.pos)state.pos=v.pos;
-    if(v.custom&&isFinite(v.custom.x)&&isFinite(v.custom.y))state.custom=v.custom;
-    for(const id of ['size','opacity','margin','colorStrength','longEdge','format','quality'])
-      if(v[id]!=null)$(id).value=v[id];
-    for(const id of ['recursive','autoColor','sharpen'])
-      if(typeof v[id]==='boolean')$(id).checked=v[id];
-    for(const [id,out] of [['size','sizeVal'],['opacity','opVal'],['margin','mgVal'],['colorStrength','ccVal'],['quality','qVal']])
-      $(out).textContent=$(id).value;
-  }catch(e){}
+    const v=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');
+    applySettings(v||DEFAULT_SETTINGS);
+  }catch(e){applySettings(DEFAULT_SETTINGS);}
 }
 restoreSettings();
 const posNames={tl:'↖',tc:'↑',tr:'↗',ml:'←',mc:'●',mr:'→',bl:'↙',bc:'↓',br:'↘'};
 for(const k of Object.keys(posNames)){
-  const b=document.createElement('button');b.textContent=posNames[k];b.title=k;
+  const b=document.createElement('button');b.textContent=posNames[k];b.title=k;b.dataset.pos=k;
   if(k===state.pos)b.classList.add('on');
   b.onclick=()=>{state.pos=k;state.custom=null;saveSettings();document.querySelectorAll('#posGrid button').forEach(x=>x.classList.remove('on'));b.classList.add('on');previewFirst();};
   $('posGrid').appendChild(b);
@@ -136,27 +156,40 @@ for(const [id,out] of [['size','sizeVal'],['opacity','opVal'],['margin','mgVal']
 }
 for(const id of ['autoColor','sharpen','longEdge','format','recursive'])$(id).addEventListener('change',()=>{saveSettings();previewFirst();});
 
-async function loadLogo(src){
-  const img=new Image();img.src=src;await img.decode();state.logo=img;$('logoImg').src=src;$('logoDrag').src=src;
+async function loadLogo(src,name){
+  const img=new Image();img.src=src;await img.decode();state.logo=img;state.logoSrc=src;
+  if(name)state.logoName=name;
+  $('logoImg').src=src;$('logoDrag').src=src;
+}
+function currentLogoForPreset(){
+  if(!state.logoSrc||state.logoSrc===window.DONGLOGO_LOGO)return null;
+  if(state.logoSrc.startsWith('data:'))return {name:state.logoName,src:state.logoSrc};
+  try{
+    const sc=Math.min(1,1024/state.logo.naturalWidth);
+    const c=document.createElement('canvas');
+    c.width=Math.round(state.logo.naturalWidth*sc);c.height=Math.round(state.logo.naturalHeight*sc);
+    c.getContext('2d').drawImage(state.logo,0,0,c.width,c.height);
+    return {name:state.logoName,src:c.toDataURL('image/png')};
+  }catch(e){return null;}
 }
 (async()=>{
   let saved=null;try{saved=JSON.parse(localStorage.getItem(LOGO_KEY)||'null');}catch(e){}
   if(saved&&saved.src){
-    await loadLogo(saved.src);
+    await loadLogo(saved.src,saved.name||'logo của Sếp');
     $('logoName').textContent='Logo đã nhớ: '+(saved.name||'logo của Sếp');
-  }else await loadLogo(window.DONGLOGO_LOGO);
+  }else await loadLogo(window.DONGLOGO_LOGO,'Caritas Đà Lạt');
 })();
 $('addLogo').onclick=()=>$('customLogo').click();
 $('customLogo').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
-  await loadLogo(URL.createObjectURL(f));
+  await loadLogo(URL.createObjectURL(f),f.name);
   $('logoName').textContent='Logo mới: '+f.name;
   try{
     const sc=Math.min(1,1024/state.logo.naturalWidth);
     const c=document.createElement('canvas');
     c.width=Math.round(state.logo.naturalWidth*sc);c.height=Math.round(state.logo.naturalHeight*sc);
     c.getContext('2d').drawImage(state.logo,0,0,c.width,c.height);
-    localStorage.setItem(LOGO_KEY,JSON.stringify({name:f.name,src:c.toDataURL('image/png')}));
+    const dataUrl=c.toDataURL('image/png');state.logoSrc=dataUrl;localStorage.setItem(LOGO_KEY,JSON.stringify({name:f.name,src:dataUrl}));
     log('Đã thêm và nhớ logo mới: '+f.name+'. Lần sau mở web, logo này vẫn còn. Kéo thả trên ảnh xem trước để đặt vị trí, thanh trượt để chỉnh kích thước.');
   }catch(e){
     log('Đã thêm logo mới: '+f.name+' (logo hơi nặng nên web chưa nhớ lại được cho lần sau).');
@@ -166,11 +199,71 @@ $('customLogo').addEventListener('change',async e=>{
 
 $('resetLogo').onclick=async()=>{
   try{localStorage.removeItem(LOGO_KEY);}catch(e){}
-  await loadLogo(window.DONGLOGO_LOGO);
+  await loadLogo(window.DONGLOGO_LOGO,'Caritas Đà Lạt');
   $('logoName').textContent='Logo mặc định: Caritas Đà Lạt';
   log('Đã dùng lại logo Caritas Đà Lạt mặc định.');
   previewFirst();
 };
+function loadPresets(){
+  try{const v=JSON.parse(localStorage.getItem(PRESETS_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}
+}
+function storePresets(list){localStorage.setItem(PRESETS_KEY,JSON.stringify(list));}
+function renderPresets(selected){
+  const list=loadPresets(),sel=$('presetList');sel.innerHTML='';
+  const def=document.createElement('option');def.value='__default__';
+  def.textContent='Mặc định của Sếp (góc trên trái, logo 10%, mép 5%, cân màu 100%, 2048px JPEG)';
+  sel.appendChild(def);
+  for(const pr of list){
+    const o=document.createElement('option');o.value=pr.name;o.textContent=pr.name;sel.appendChild(o);
+  }
+  if(selected&&[...sel.options].some(o=>o.value===selected))sel.value=selected;
+  $('deletePreset').disabled=sel.value==='__default__';
+}
+$('presetList').addEventListener('change',()=>{$('deletePreset').disabled=$('presetList').value==='__default__';});
+$('savePreset').onclick=()=>{
+  const name=$('presetName').value.trim();
+  if(!name){$('presetStatus').textContent='Sếp nhập tên preset trước giúp em ạ.';$('presetName').focus();return;}
+  const list=loadPresets().filter(pr=>pr.name!==name);
+  list.push({name,settings:collectSettings(),logo:currentLogoForPreset(),savedAt:new Date().toISOString()});
+  try{
+    storePresets(list);renderPresets(name);$('presetName').value='';
+    $('presetStatus').textContent='Đã lưu preset “'+name+'”. Lần sau mở web, chọn preset rồi bấm Áp dụng là dùng ngay.';
+    log('Đã lưu preset: '+name);
+  }catch(e){
+    $('presetStatus').textContent='Chưa lưu được preset vì bộ nhớ trình duyệt đã đầy. Sếp xóa bớt preset cũ giúp em ạ.';
+  }
+};
+$('applyPreset').onclick=async()=>{
+  const name=$('presetList').value;
+  if(name==='__default__'){
+    applySettings(DEFAULT_SETTINGS);saveSettings();
+    $('presetStatus').textContent='Đã áp dụng thông số mặc định của Sếp.';
+    log('Đã áp dụng preset mặc định của Sếp.');previewFirst();return;
+  }
+  const pr=loadPresets().find(x=>x.name===name);
+  if(!pr){$('presetStatus').textContent='Không thấy preset này nữa ạ.';renderPresets();return;}
+  applySettings(pr.settings);saveSettings();
+  if(pr.logo&&pr.logo.src){
+    await loadLogo(pr.logo.src,pr.logo.name||name);
+    $('logoName').textContent='Logo theo preset: '+(pr.logo.name||name);
+    try{localStorage.setItem(LOGO_KEY,JSON.stringify(pr.logo));}catch(e){}
+  }else{
+    await loadLogo(window.DONGLOGO_LOGO,'Caritas Đà Lạt');
+    $('logoName').textContent='Logo mặc định: Caritas Đà Lạt';
+    try{localStorage.removeItem(LOGO_KEY);}catch(e){}
+  }
+  $('presetStatus').textContent='Đã áp dụng preset “'+name+'”.';
+  log('Đã áp dụng preset: '+name);previewFirst();
+};
+$('deletePreset').onclick=()=>{
+  const name=$('presetList').value;
+  if(name==='__default__')return;
+  storePresets(loadPresets().filter(pr=>pr.name!==name));
+  renderPresets();
+  $('presetStatus').textContent='Đã xóa preset “'+name+'”.';
+  log('Đã xóa preset: '+name);
+};
+renderPresets();
 const IMG_RE=/\.(jpe?g|png|webp|bmp|gif|avif)$/i;
 async function collect(dir,prefix,out){
   for await(const h of dir.values()){
