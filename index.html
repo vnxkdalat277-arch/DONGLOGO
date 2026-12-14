@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ĐÓNG LOGO — Góc Đà Lạt</title>
+<meta name="description" content="Đóng logo hàng loạt, cân màu trung tính và xuất ảnh cạnh dài 2048px ngay trên trình duyệt.">
+<style>
+:root{--bg:#f7f1e3;--card:#fffdf7;--ink:#3d2c1c;--muted:#7a6a58;--green:#315c4d;--green2:#23483c;--line:#e5d8c2;--gold:#b07d3c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#f7f1e3,#eef0e4);color:var(--ink)}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 48px}
+header{display:flex;gap:18px;align-items:center;margin-bottom:22px}header img{width:76px;height:76px;border-radius:50%;box-shadow:0 6px 20px #3d2c1c26}
+h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:.02em}header p{margin:6px 0 0;color:var(--muted);font-size:16px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px #3d2c1c14}
+.card h2{margin:0 0 14px;font-size:19px}.step{display:flex;gap:12px;align-items:flex-start;margin:14px 0}
+.num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700}
+button{border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:650;cursor:pointer;background:var(--green);color:#fff}
+button:hover{background:var(--green2)}button:disabled{opacity:.45;cursor:not-allowed}button.ghost{background:#efe6d2;color:var(--ink)}
+.path{color:var(--muted);font-size:14px;margin-top:6px;word-break:break-all}.ok{color:var(--green);font-weight:650}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}input[type=range]{width:100%;accent-color:var(--green)}
+select,input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;gap:9px;align-items:center;font-weight:550;margin:12px 0}.check input{width:18px;height:18px;accent-color:var(--green)}
+.pos{display:grid;grid-template-columns:repeat(3,44px);gap:6px}.pos button{padding:10px 0;background:#efe6d2;color:var(--ink)}.pos button.on{background:var(--green);color:#fff}
+#preview{width:100%;max-height:460px;object-fit:contain;background:#e9e2d2;border-radius:14px;display:none}
+.bar{height:12px;background:#eadfc9;border-radius:99px;overflow:hidden;margin:14px 0 8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .25s}
+#log{max-height:190px;overflow:auto;background:#2c241b;color:#f3e9d5;border-radius:12px;padding:12px 14px;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap}
+.note{font-size:13.5px;color:var(--muted);line-height:1.55}.big{width:100%;padding:16px;font-size:17px;margin-top:16px}
+footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img id="logoImg" alt="Logo Góc Đà Lạt"><div>
+<h1>ĐÓNG LOGO</h1>
+<p>Chọn thư mục ảnh gốc, chọn thư mục lưu — còn lại web tự lo. Ảnh xử lý ngay trên máy của anh, không tải lên đâu cả.</p>
+</div></header>
+
+<div class="grid">
+<section class="card">
+<h2>Ba bước là xong</h2>
+<div class="step"><div class="num">1</div><div>
+<button id="pickIn">Chọn thư mục ảnh gốc</button>
+<div class="path" id="inPath">Chưa chọn thư mục nào.</div>
+<label class="check"><input type="checkbox" id="recursive" checked> Lấy cả ảnh trong thư mục con</label>
+</div></div>
+<div class="step"><div class="num">2</div><div>
+<button id="pickOut">Chọn thư mục lưu ảnh</button>
+<div class="path" id="outPath">Chưa chọn. Nếu trình duyệt không hỗ trợ ghi thư mục, web sẽ tải về một file ZIP.</div>
+</div></div>
+<div class="step"><div class="num">3</div><div style="flex:1">
+<button class="big" id="run" disabled>Đóng logo và xuất ảnh</button>
+<div class="bar"><i id="barFill"></i></div>
+<div class="path" id="status">Sẵn sàng.</div>
+</div></div>
+<img id="preview" alt="Ảnh xem trước sau khi đóng logo">
+<div id="log" aria-live="polite"></div>
+<p class="note">Dùng tốt nhất trên Chrome hoặc Edge máy tính để ghi thẳng vào thư mục đã chọn. Tên file gốc được giữ nguyên, cấu trúc thư mục con cũng được giữ. Nếu file đã tồn tại, web tự thêm số thứ tự để không ghi đè.</p>
+</section>
+
+<section class="card">
+<h2>Tinh chỉnh</h2>
+<label>Vị trí logo</label>
+<div class="pos" id="posGrid"></div>
+<label>Kích thước logo: <span id="sizeVal">18</span>% chiều ngang ảnh</label>
+<input type="range" id="size" min="6" max="45" value="18">
+<label>Độ mờ logo: <span id="opVal">92</span>%</label>
+<input type="range" id="opacity" min="20" max="100" value="92">
+<label>Khoảng cách mép: <span id="mgVal">3</span>%</label>
+<input type="range" id="margin" min="0" max="10" value="3">
+<label class="check"><input type="checkbox" id="autoColor" checked> Cân màu trung tính và cân sáng tự động</label>
+<label>Mức cân màu: <span id="ccVal">70</span>%</label>
+<input type="range" id="colorStrength" min="0" max="100" value="70">
+<label class="check"><input type="checkbox" id="sharpen" checked> Tăng nét nhẹ sau khi thu nhỏ</label>
+<div class="row">
+<div><label>Cạnh dài tối đa (px)</label><input type="number" id="longEdge" value="2048" min="320" max="6000" step="1"></div>
+<div><label>Định dạng xuất</label><select id="format">
+<option value="image/jpeg" selected>JPEG chất lượng cao</option>
+<option value="image/webp">WebP chất lượng cao</option>
+<option value="image/png">PNG</option></select></div>
+</div>
+<label>Chất lượng nén: <span id="qVal">92</span>%</label>
+<input type="range" id="quality" min="70" max="100" value="92">
+<label>Đổi logo khác (không bắt buộc)</label>
+<input type="file" id="customLogo" accept="image/*">
+<p class="note">Mặc định dùng logo tròn Góc Đà Lạt. Ảnh nhỏ hơn cạnh dài đã chọn sẽ giữ nguyên kích thước, không phóng to làm mờ.</p>
+</section>
+</div>
+<footer>Góc Đà Lạt — Thức quà cao nguyên, kể bằng chuyện thật</footer>
+</div>
+
+<script src="logo.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const state={inDir:null,outDir:null,files:[],pos:'br',logo:null,running:false};
+const posNames={tl:'↖',tc:'↑',tr:'↗',ml:'←',mc:'●',mr:'→',bl:'↙',bc:'↓',br:'↘'};
+for(const k of Object.keys(posNames)){
+  const b=document.createElement('button');b.textContent=posNames[k];b.title=k;
+  if(k===state.pos)b.classList.add('on');
+  b.onclick=()=>{state.pos=k;document.querySelectorAll('#posGrid button').forEach(x=>x.classList.remove('on'));b.classList.add('on');previewFirst();};
+  $('posGrid').appendChild(b);
+}
+function log(m){const el=$('log');el.textContent+=(el.textContent?'\n':'')+m;el.scrollTop=el.scrollHeight;}
+function setStatus(m){$('status').textContent=m;}
+for(const [id,out] of [['size','sizeVal'],['opacity','opVal'],['margin','mgVal'],['colorStrength','ccVal'],['quality','qVal']]){
+  $(id).addEventListener('input',()=>{$(out).textContent=$(id).value;previewFirst();});
+}
+for(const id of ['autoColor','sharpen','longEdge','format'])$(id).addEventListener('change',previewFirst);
+
+async function loadLogo(src){
+  const img=new Image();img.src=src;await img.decode();state.logo=img;$('logoImg').src=src;
+}
+loadLogo(window.DONGLOGO_LOGO);
+$('customLogo').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  await loadLogo(URL.createObjectURL(f));log('Đã đổi logo: '+f.name);previewFirst();
+});
+
+const IMG_RE=/\.(jpe?g|png|webp|bmp|gif|avif)$/i;
+async function collect(dir,prefix,out){
+  for await(const h of dir.values()){
+    if(h.kind==='file'&&IMG_RE.test(h.name))out.push({handle:h,rel:prefix+h.name});
+    else if(h.kind==='directory'&&$('recursive').checked)await collect(h,prefix+h.name+'/',out);
+  }
+}
+$('pickIn').onclick=async()=>{
+  try{
+    if(window.showDirectoryPicker){
+      state.inDir=await showDirectoryPicker({mode:'read'});
+      state.files=[];await collect(state.inDir,'',state.files);
+      $('inPath').innerHTML='<span class="ok">'+state.inDir.name+'</span> — '+state.files.length+' ảnh';
+    }else{
+      const inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.accept='image/*';inp.webkitdirectory=true;
+      inp.onchange=()=>{state.files=[...inp.files].filter(f=>IMG_RE.test(f.name)).map(f=>({file:f,rel:(f.webkitRelativePath||f.name).split('/').slice(1).join('/')||f.name}));
+        $('inPath').innerHTML='<span class="ok">Đã chọn</span> — '+state.files.length+' ảnh';updateRun();previewFirst();};
+      inp.click();return;
+    }
+    updateRun();previewFirst();
+  }catch(e){if(e.name!=='AbortError')log('Lỗi chọn thư mục gốc: '+e.message);}
+};
+$('pickOut').onclick=async()=>{
+  try{
+    if(!window.showDirectoryPicker){log('Trình duyệt này không ghi thẳng vào thư mục được, web sẽ tải ZIP khi xuất.');return;}
+    state.outDir=await showDirectoryPicker({mode:'readwrite'});
+    $('outPath').innerHTML='<span class="ok">'+state.outDir.name+'</span>';
+  }catch(e){if(e.name!=='AbortError')log('Lỗi chọn thư mục lưu: '+e.message);}
+};
+function updateRun(){$('run').disabled=!state.files.length||state.running;}
+
+async function fileOf(item){return item.file||await item.handle.getFile();}
+function outName(rel){
+  const ext={'image/jpeg':'.jpg','image/webp':'.webp','image/png':'.png'}[$('format').value];
+  return rel.replace(/\.[^.]+$/,ext);
+}
+function resizeCanvas(src,tw,th){
+  let cur=src;
+  while(cur.width>tw*2||cur.height>th*2){
+    const c=document.createElement('canvas');
+    c.width=Math.max(tw,Math.round(cur.width/2));c.height=Math.max(th,Math.round(cur.height/2));
+    const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.drawImage(cur,0,0,c.width,c.height);cur=c;
+  }
+  const c=document.createElement('canvas');c.width=tw;c.height=th;
+  const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  x.drawImage(cur,0,0,tw,th);return c;
+}
+function autoNeutral(canvas,strength){
+  const x=canvas.getContext('2d');
+  const s=document.createElement('canvas');const sw=160,sh=Math.max(1,Math.round(160*canvas.height/canvas.width));
+  s.width=sw;s.height=sh;s.getContext('2d').drawImage(canvas,0,0,sw,sh);
+  const d=s.getContext('2d').getImageData(0,0,sw,sh).data;
+  let r=0,g=0,b=0,n=0;
+  for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
+  r/=n;g/=n;b/=n;const gray=(r+g+b)/3;
+  const clamp=(v,a,b2)=>Math.min(b2,Math.max(a,v));
+  let gr=clamp(gray/Math.max(r,1),.78,1.28),gg=clamp(gray/Math.max(g,1),.78,1.28),gb=clamp(gray/Math.max(b,1),.78,1.28);
+  const lum=(.2126*r+.7152*g+.0722*b)/255;
+  const bright=clamp(1+(0.46-lum)*0.35,.88,1.16);
+  const mix=v=>1+(v-1)*strength;
+  gr=mix(gr*bright);gg=mix(gg*bright);gb=mix(gb*bright);
+  const img=x.getImageData(0,0,canvas.width,canvas.height),p=img.data;
+  const contrast=1+0.035*strength;
+  for(let i=0;i<p.length;i+=4){
+    p[i]=clamp(((p[i]*gr)-128)*contrast+128,0,255);
+    p[i+1]=clamp(((p[i+1]*gg)-128)*contrast+128,0,255);
+    p[i+2]=clamp(((p[i+2]*gb)-128)*contrast+128,0,255);
+  }
+  x.putImageData(img,0,0);
+}
+function sharpen(canvas){
+  const x=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const src=x.getImageData(0,0,w,h),out=x.createImageData(w,h);
+  const s=src.data,o=out.data,k=[0,-.12,0,-.12,1.48,-.12,0,-.12,0];
+  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){
+    const i=(y*w+xx)*4;
+    for(let c=0;c<3;c++){let v=0,ki=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const px=Math.min(w-1,Math.max(0,xx+dx)),py=Math.min(h-1,Math.max(0,y+dy));
+        v+=s[(py*w+px)*4+c]*k[ki++];
+      }
+      o[i+c]=Math.min(255,Math.max(0,v));
+    }
+    o[i+3]=s[i+3];
+  }
+  x.putImageData(out,0,0);
+}
+async function processFile(file){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  const longEdge=Math.max(320,parseInt($('longEdge').value)||2048);
+  const scale=Math.min(1,longEdge/Math.max(bmp.width,bmp.height));
+  const tw=Math.round(bmp.width*scale),th=Math.round(bmp.height*scale);
+  const base=document.createElement('canvas');base.width=bmp.width;base.height=bmp.height;
+  base.getContext('2d').drawImage(bmp,0,0);bmp.close&&bmp.close();
+  const canvas=resizeCanvas(base,tw,th);
+  if($('autoColor').checked)autoNeutral(canvas,$('colorStrength').value/100);
+  if($('sharpen').checked&&scale<1)sharpen(canvas);
+  const x=canvas.getContext('2d');
+  const lw=Math.round(tw*$('size').value/100);
+  const lh=Math.round(lw*state.logo.naturalHeight/state.logo.naturalWidth);
+  const m=Math.round(Math.min(tw,th)*$('margin').value/100);
+  const px=state.pos[1]==='l'?m:state.pos[1]==='c'?(tw-lw)/2:tw-lw-m;
+  const py=state.pos[0]==='t'?m:state.pos[0]==='m'?(th-lh)/2:th-lh-m;
+  x.save();x.globalAlpha=$('opacity').value/100;
+  x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=Math.max(4,lw*.025);x.shadowOffsetY=Math.max(2,lw*.012);
+  x.drawImage(state.logo,px,py,lw,lh);x.restore();
+  return canvas;
+}
+let previewTimer=null;
+function previewFirst(){
+  clearTimeout(previewTimer);
+  previewTimer=setTimeout(async()=>{
+    if(!state.files.length||!state.logo)return;
+    try{
+      const canvas=await processFile(await fileOf(state.files[0]));
+      const img=$('preview');img.src=canvas.toDataURL('image/jpeg',.88);img.style.display='block';
+    }catch(e){/* preview only */}
+  },250);
+}
+function canvasBlob(canvas){
+  return new Promise(res=>canvas.toBlob(res,$('format').value,$('quality').value/100));
+}
+async function writeOut(rel,blob){
+  const parts=rel.split('/');let dir=state.outDir;
+  for(const p of parts.slice(0,-1))dir=await dir.getDirectoryHandle(p,{create:true});
+  let name=parts[parts.length-1],i=1;
+  while(true){
+    try{await dir.getFileHandle(name);const dot=name.lastIndexOf('.');
+      name=name.slice(0,dot)+' ('+(++i)+')'+name.slice(dot);
+    }catch(e){break;}
+  }
+  const fh=await dir.getFileHandle(name,{create:true});
+  const w=await fh.createWritable();await w.write(blob);await w.close();
+  return name;
+}
+/* ZIP không nén cho trình duyệt không hỗ trợ ghi thư mục */
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(const b of u8)c=CRC[(c^b)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+async function makeZip(entries){
+  const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+  for(const e of entries){
+    const name=enc.encode(e.name),data=new Uint8Array(await e.blob.arrayBuffer()),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);
+    h.setUint16(26,name.length,true);
+    chunks.push(new Uint8Array(h.buffer),name,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+    c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);
+    c.setUint16(28,name.length,true);c.setUint32(42,offset,true);
+    central.push(new Uint8Array(c.buffer),name);
+    offset+=30+name.length+data.length;
+  }
+  const cdSize=central.reduce((a,c)=>a+c.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+  end.setUint32(12,cdSize,true);end.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:'application/zip'});
+}
+$('run').onclick=async()=>{
+  if(state.running||!state.files.length)return;
+  state.running=true;updateRun();
+  const zipEntries=[];let done=0,failed=0;
+  log('Bắt đầu xử lý '+state.files.length+' ảnh...');
+  for(const item of state.files){
+    try{
+      const canvas=await processFile(await fileOf(item));
+      const blob=await canvasBlob(canvas);
+      const rel=outName(item.rel);
+      if(state.outDir)await writeOut(rel,blob);else zipEntries.push({name:rel,blob});
+      done++;
+    }catch(e){failed++;log('Bỏ qua '+item.rel+': '+e.message);}
+    const pct=Math.round((done+failed)/state.files.length*100);
+    $('barFill').style.width=pct+'%';
+    setStatus('Đã xử lý '+(done+failed)+'/'+state.files.length+' ảnh ('+pct+'%)');
+  }
+  if(!state.outDir&&zipEntries.length){
+    const zip=await makeZip(zipEntries);
+    const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download='anh-da-dong-logo.zip';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }
+  setStatus('Hoàn tất: '+done+' ảnh thành công'+(failed?', '+failed+' ảnh lỗi':'')+'.');
+  log('Hoàn tất: '+done+' thành công, '+failed+' lỗi.');
+  state.running=false;updateRun();
+};
+if(!window.showDirectoryPicker)log('Trình duyệt này chưa hỗ trợ chọn thư mục ghi trực tiếp. Anh dùng Chrome/Edge để ghi thẳng vào thư mục, hoặc cứ chọn ảnh rồi web tải ZIP.');
+</script>
+</body>
+</html>
