@@ -3,8 +3,8 @@
 **Lười** là phần mềm miễn phí cho tất cả mọi người, chạy ngay trên trình duyệt (GitHub Pages), xử lý ảnh hoàn toàn trên máy của bạn:
 
 - Chọn thư mục ảnh gốc và thư mục lưu ảnh (File System Access API, Chrome/Edge).
-- Đóng logo hàng loạt: thêm logo của riêng bạn, chỉnh vị trí 9 ô hoặc kéo thả trực tiếp trên ảnh xem trước, kích thước, độ mờ, khoảng cách mép.
-- Lưu preset thông số + logo trên trình duyệt để lần sau dùng lại ngay.
+- Đóng logo hàng loạt: thêm logo của riêng bạn, chỉnh vị trí 9 ô hoặc kéo thả trực tiếp trên ảnh xem trước, kích thước, độ mờ, khoảng cách mép. Logo bạn thêm chỉ đóng lên ảnh của thư mục đó, logo của website vẫn là Lười.
+- Lưu preset thông số + logo đóng lên ảnh trên trình duyệt để lần sau dùng lại ngay; đổi tên, cập nhật hoặc xóa preset đã lưu (xóa có xác nhận).
 - Cân màu trung tính (gray-world) và cân sáng, tăng nét nhẹ sau khi thu nhỏ.
 - Xuất cạnh dài tối đa 2048px, JPEG/WebP chất lượng cao hoặc PNG, giữ tên file và cấu trúc thư mục con.
 - Trình duyệt không hỗ trợ ghi thư mục sẽ tải về một file ZIP.

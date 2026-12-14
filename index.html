@@ -60,7 +60,7 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <body>
 <div class="wrap">
 <header><img id="logoImg" alt="Logo Lười"><div>
-<p>Chọn thư mục ảnh gốc, chọn thư mục lưu — còn lại web tự lo. Ảnh xử lý ngay trên máy này, không tải lên đâu cả. Logo và thông số đã chỉnh được web nhớ lại cho lần sau.</p>
+<p>Chọn thư mục ảnh gốc, chọn thư mục lưu — còn lại web tự lo. Ảnh xử lý ngay trên máy này, không tải lên đâu cả. Logo bạn thêm chỉ đóng lên ảnh của thư mục đó và lưu trong preset riêng, logo của website vẫn là Lười.</p>
 </div></header>
 
 <div class="grid">
@@ -110,12 +110,16 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <select id="presetList"></select>
 <div class="row" style="margin-top:8px">
 <button type="button" id="applyPreset">Áp dụng preset</button>
+<button type="button" id="updatePreset" class="ghost">Cập nhật preset</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button type="button" id="renamePreset" class="ghost">Đổi tên preset</button>
 <button type="button" id="deletePreset" class="ghost">Xóa preset</button>
 </div>
-<label>Tên preset mới</label>
+<label>Tên preset mới / tên mới khi đổi tên</label>
 <input type="text" id="presetName" placeholder="Ví dụ: Logo góc trên trái">
-<button type="button" id="savePreset" style="width:100%;margin-top:8px">💾 Lưu thông số hiện tại thành preset</button>
-<div class="path" id="presetStatus">Preset gồm thông số tinh chỉnh và logo đang dùng, lưu trên trình duyệt này cho lần sau.</div>
+<button type="button" id="savePreset" style="width:100%;margin-top:8px">💾 Lưu thông số hiện tại thành preset mới</button>
+<div class="path" id="presetStatus">Preset là của riêng thư mục ảnh: gồm thông số tinh chỉnh và logo đóng lên ảnh, lưu trên trình duyệt này cho lần sau. Logo của website vẫn là Lười.</div>
 </div>
 <label>Vị trí logo</label>
 <div class="pos" id="posGrid"></div>
@@ -147,12 +151,12 @@ footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
 <input type="range" id="privacyBand" min="60" max="160" value="100">
 <div class="path" id="privacyStatus">Chưa chọn ảnh.</div>
 </div>
-<label>Logo đang dùng</label>
-<button type="button" id="addLogo" style="width:100%">➕ Thêm logo mới từ máy</button>
-<button type="button" id="resetLogo" class="ghost" style="width:100%;margin-top:8px">Dùng lại logo Lười mặc định</button>
+<label>Logo đóng lên ảnh</label>
+<button type="button" id="addLogo" style="width:100%">➕ Thêm logo đóng lên ảnh từ máy</button>
+<button type="button" id="resetLogo" class="ghost" style="width:100%;margin-top:8px">Dùng lại logo Lười mặc định để đóng lên ảnh</button>
 <input type="file" id="customLogo" accept="image/*" style="display:none">
-<div class="path" id="logoName">Logo mặc định: Lười</div>
-<p class="note">Logo mới thêm và mọi thông số chỉnh sẽ được nhớ ngay trên trình duyệt này, lần sau mở web là dùng tiếp, không phải chỉnh lại. Kéo thả logo trực tiếp trên ảnh xem trước để đặt đúng chỗ, hoặc chọn vị trí 9 ô. Ảnh nhỏ hơn cạnh dài đã chọn sẽ giữ nguyên kích thước, không phóng to làm mờ.</p>
+<div class="path" id="logoName">Logo đóng lên ảnh mặc định: Lười</div>
+<p class="note">Logo bạn thêm chỉ thể hiện trên ảnh muốn đóng logo và lưu trong preset của riêng thư mục ảnh đó, không thay logo Lười của website. Mọi thông số chỉnh được nhớ ngay trên trình duyệt này, lần sau mở web là dùng tiếp. Kéo thả logo trực tiếp trên ảnh xem trước để đặt đúng chỗ, hoặc chọn vị trí 9 ô. Ảnh nhỏ hơn cạnh dài đã chọn sẽ giữ nguyên kích thước, không phóng to làm mờ.</p>
 </section>
 </div>
 <footer>Lười — Đóng logo, cân màu trung tính, bảo vệ danh tính, xuất cạnh dài 2048px · Mã nguồn mở MIT</footer>
@@ -211,7 +215,10 @@ for(const id of ['autoColor','sharpen','longEdge','format','recursive','privacy'
 async function loadLogo(src,name){
   const img=new Image();img.src=src;await img.decode();state.logo=img;state.logoSrc=src;
   if(name)state.logoName=name;
-  $('logoImg').src=src;$('logoDrag').src=src;
+  /* Logo thương hiệu đầu trang luôn là LƯỜI. Logo người dùng thêm/preset
+     chỉ là logo đóng lên ảnh, chỉ hiện trên ảnh xem trước và ảnh xuất. */
+  $('logoImg').src=window.DONGLOGO_LOGO;
+  $('logoDrag').src=src;
 }
 function currentLogoForPreset(){
   if(!state.logoSrc||state.logoSrc===window.DONGLOGO_LOGO)return null;
@@ -228,23 +235,23 @@ function currentLogoForPreset(){
   let saved=null;try{saved=JSON.parse(localStorage.getItem(LOGO_KEY)||'null');}catch(e){}
   if(saved&&saved.src){
     await loadLogo(saved.src,saved.name||'logo của bạn');
-    $('logoName').textContent='Logo đã nhớ: '+(saved.name||'logo của bạn');
+    $('logoName').textContent='Logo đóng lên ảnh đã nhớ: '+(saved.name||'logo của bạn');
   }else await loadLogo(window.DONGLOGO_LOGO,'Lười');
 })();
 $('addLogo').onclick=()=>$('customLogo').click();
 $('customLogo').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   await loadLogo(URL.createObjectURL(f),f.name);
-  $('logoName').textContent='Logo mới: '+f.name;
+  $('logoName').textContent='Logo đóng lên ảnh mới: '+f.name;
   try{
     const sc=Math.min(1,1024/state.logo.naturalWidth);
     const c=document.createElement('canvas');
     c.width=Math.round(state.logo.naturalWidth*sc);c.height=Math.round(state.logo.naturalHeight*sc);
     c.getContext('2d').drawImage(state.logo,0,0,c.width,c.height);
     const dataUrl=c.toDataURL('image/png');state.logoSrc=dataUrl;localStorage.setItem(LOGO_KEY,JSON.stringify({name:f.name,src:dataUrl}));
-    log('Đã thêm và nhớ logo mới: '+f.name+'. Lần sau mở web, logo này vẫn còn. Kéo thả trên ảnh xem trước để đặt vị trí, thanh trượt để chỉnh kích thước.');
+    log('Đã thêm logo đóng lên ảnh: '+f.name+'. Logo này chỉ hiện trên ảnh muốn đóng logo, logo của website vẫn là Lười. Kéo thả trên ảnh xem trước để đặt vị trí, thanh trượt để chỉnh kích thước.');
   }catch(e){
-    log('Đã thêm logo mới: '+f.name+' (logo hơi nặng nên web chưa nhớ lại được cho lần sau).');
+    log('Đã thêm logo đóng lên ảnh: '+f.name+' (logo hơi nặng nên web chưa nhớ lại được cho lần sau).');
   }
   previewFirst();
 });
@@ -252,8 +259,8 @@ $('customLogo').addEventListener('change',async e=>{
 $('resetLogo').onclick=async()=>{
   try{localStorage.removeItem(LOGO_KEY);}catch(e){}
   await loadLogo(window.DONGLOGO_LOGO,'Lười');
-  $('logoName').textContent='Logo mặc định: Lười';
-  log('Đã dùng lại logo Lười mặc định.');
+  $('logoName').textContent='Logo đóng lên ảnh mặc định: Lười';
+  log('Đã dùng lại logo Lười mặc định để đóng lên ảnh.');
   previewFirst();
 };
 function loadPresets(){
@@ -269,9 +276,15 @@ function renderPresets(selected){
     const o=document.createElement('option');o.value=pr.name;o.textContent=pr.name;sel.appendChild(o);
   }
   if(selected&&[...sel.options].some(o=>o.value===selected))sel.value=selected;
-  $('deletePreset').disabled=sel.value==='__default__';
+  syncPresetButtons();
 }
-$('presetList').addEventListener('change',()=>{$('deletePreset').disabled=$('presetList').value==='__default__';});
+function syncPresetButtons(){
+  const isDefault=$('presetList').value==='__default__';
+  $('deletePreset').disabled=isDefault;
+  $('renamePreset').disabled=isDefault;
+  $('updatePreset').disabled=isDefault;
+}
+$('presetList').addEventListener('change',syncPresetButtons);
 $('savePreset').onclick=()=>{
   const name=$('presetName').value.trim();
   if(!name){$('presetStatus').textContent='Bạn nhập tên preset trước giúp nhé.';$('presetName').focus();return;}
@@ -297,19 +310,51 @@ $('applyPreset').onclick=async()=>{
   applySettings(pr.settings);saveSettings();
   if(pr.logo&&pr.logo.src){
     await loadLogo(pr.logo.src,pr.logo.name||name);
-    $('logoName').textContent='Logo theo preset: '+(pr.logo.name||name);
+    $('logoName').textContent='Logo đóng lên ảnh theo preset: '+(pr.logo.name||name);
     try{localStorage.setItem(LOGO_KEY,JSON.stringify(pr.logo));}catch(e){}
   }else{
     await loadLogo(window.DONGLOGO_LOGO,'Lười');
-    $('logoName').textContent='Logo mặc định: Lười';
+    $('logoName').textContent='Logo đóng lên ảnh mặc định: Lười';
     try{localStorage.removeItem(LOGO_KEY);}catch(e){}
   }
   $('presetStatus').textContent='Đã áp dụng preset “'+name+'”.';
   log('Đã áp dụng preset: '+name);previewFirst();
 };
+$('renamePreset').onclick=()=>{
+  const oldName=$('presetList').value;
+  if(oldName==='__default__')return;
+  const newName=$('presetName').value.trim();
+  if(!newName){$('presetStatus').textContent='Bạn nhập tên mới vào ô “Tên preset mới / tên mới khi đổi tên” trước giúp nhé.';$('presetName').focus();return;}
+  if(newName===oldName){$('presetStatus').textContent='Tên mới đang trùng tên cũ.';return;}
+  const list=loadPresets();
+  if(list.some(pr=>pr.name===newName)){$('presetStatus').textContent='Đã có preset tên “'+newName+'”, bạn chọn tên khác giúp nhé.';return;}
+  const pr=list.find(x=>x.name===oldName);
+  if(!pr){$('presetStatus').textContent='Không thấy preset này nữa.';renderPresets();return;}
+  pr.name=newName;pr.updatedAt=new Date().toISOString();
+  try{
+    storePresets(list);renderPresets(newName);$('presetName').value='';
+    $('presetStatus').textContent='Đã đổi tên preset “'+oldName+'” thành “'+newName+'”. Thông số và logo trong preset giữ nguyên.';
+    log('Đã đổi tên preset: '+oldName+' → '+newName);
+  }catch(e){$('presetStatus').textContent='Chưa đổi tên được preset vì bộ nhớ trình duyệt đã đầy.';}
+};
+$('updatePreset').onclick=()=>{
+  const name=$('presetList').value;
+  if(name==='__default__')return;
+  const list=loadPresets();
+  const pr=list.find(x=>x.name===name);
+  if(!pr){$('presetStatus').textContent='Không thấy preset này nữa.';renderPresets();return;}
+  if(!confirm('Cập nhật preset “'+name+'” bằng thông số và logo đóng lên ảnh hiện tại?'))return;
+  pr.settings=collectSettings();pr.logo=currentLogoForPreset();pr.updatedAt=new Date().toISOString();
+  try{
+    storePresets(list);renderPresets(name);
+    $('presetStatus').textContent='Đã cập nhật preset “'+name+'” bằng thông số và logo đóng lên ảnh hiện tại.';
+    log('Đã cập nhật preset: '+name);
+  }catch(e){$('presetStatus').textContent='Chưa cập nhật được preset vì bộ nhớ trình duyệt đã đầy. Bạn xóa bớt preset cũ giúp nhé.';}
+};
 $('deletePreset').onclick=()=>{
   const name=$('presetList').value;
   if(name==='__default__')return;
+  if(!confirm('Xóa preset “'+name+'”? Preset đã xóa không khôi phục được.'))return;
   storePresets(loadPresets().filter(pr=>pr.name!==name));
   renderPresets();
   $('presetStatus').textContent='Đã xóa preset “'+name+'”.';
